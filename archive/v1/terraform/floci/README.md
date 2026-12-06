@@ -4,7 +4,7 @@
 
 This directory contains declarative Terraform configurations used to provision, validate, and experiment with AWS-style cloud architectures locally without incurring public cloud costs.
 
-> **Note:** These Terraform manifests originated as a LocalStack implementation and are retained in this directory for historical reference. The same configurations are now actively used against the Floci AWS emulator running within the HomeLab environment.
+> **Historical archive:** These Terraform manifests originated as a LocalStack implementation and are retained for reference. They are not the active Terraform configuration for the current HomeLab; current Terraform provisioning has not been established. The provider endpoint and deployment claims below describe the earlier setup and have not been revalidated against the current Hermes Floci deployment.
 
 ---
 
