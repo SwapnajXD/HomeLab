@@ -7,6 +7,11 @@ services:
     image: prom/prometheus:latest
     container_name: prometheus
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
       - ./prometheus/alert.rules.yml:/etc/prometheus/alert.rules.yml:ro
@@ -15,6 +20,8 @@ services:
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
+      - "--storage.tsdb.retention.time=15d"
+      - "--storage.tsdb.retention.size=7GB"
     ports:
       - "9090:9090"
     networks:
@@ -24,6 +31,11 @@ services:
     image: grafana/grafana-oss:latest
     container_name: grafana
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "3001:3000"
     volumes:
@@ -35,6 +47,11 @@ services:
     image: grafana/loki:3.0.0
     container_name: loki
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "3100:3100"
     command: -config.file=/etc/loki/loki-config.yaml
@@ -48,6 +65,11 @@ services:
     image: grafana/alloy:latest
     container_name: alloy
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     ports:
       - "12345:12345"
     volumes:
@@ -56,8 +78,10 @@ services:
       - /var/log:/var/log:ro
       - /proc:/rootfs/proc:ro
       - /sys:/rootfs/sys:ro
+      - alloy_data:/var/lib/alloy/data
     command:
       - run
+      - --storage.path=/var/lib/alloy/data
       - /etc/alloy/config.alloy
     networks:
       - telemetry-net
@@ -66,6 +90,11 @@ services:
     image: prom/node-exporter:latest
     container_name: node-exporter
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - /proc:/host/proc:ro
       - /sys:/host/sys:ro
@@ -83,6 +112,11 @@ services:
     image: ghcr.io/google/cadvisor:0.60.5
     container_name: cadvisor
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     privileged: true
     ports:
       - "8080:8080"
@@ -101,6 +135,11 @@ services:
     image: prompve/prometheus-pve-exporter:latest
     container_name: proxmox-exporter
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     volumes:
       - ./prometheus/pve.yml:/etc/prometheus/pve.yml:ro
     ports:
@@ -112,6 +151,11 @@ services:
     image: nicolargo/glances:latest-full
     container_name: glances
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     pid: host
     network_mode: host
     environment:
@@ -124,6 +168,7 @@ volumes:
   prometheus_data:
   grafana_data:
   loki_data:
+  alloy_data:
 
 networks:
   telemetry-net:

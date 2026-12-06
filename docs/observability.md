@@ -55,18 +55,19 @@ The September baseline records Alloy discovering containers using the mounted Do
 
 ## Configuration and retention
 
-The details below are the September 12–14 configuration baseline. The migration preserved telemetry configuration, but no current export confirms every image tag, volume name or retention setting on VM 102.
+The September 12–14 details below are historical. Operator-supplied Athena Compose and service config files from 2026-12-06 are now represented as sanitized snapshots in [docker/telemetry](../docker/telemetry/). Local checks pass for Compose parsing, Prometheus config/rules, Loki config verification, and Alloy formatting. These checks do not confirm the repository draft has been deployed or that Grafana dashboards/data sources load.
 
-Recorded Athena host stack directory: `~/homelab/docker-compose/telemetry/`. The repository destination is [docker/telemetry/](../docker/telemetry/); its current host export is pending. Reorganizing this repository did not relocate the running stack.
+Recorded Athena host stack directory: `~/homelab/docker-compose/telemetry/`. The repository copy is a sanitized configuration draft, not a replacement for the live source on Athena.
 
-- Prometheus: `prometheus/prometheus.yml`; alert rule file mounted read-only at `/etc/prometheus/alert.rules.yml`. Validation passed with one rule file and one rule; readiness passed.
-- Loki 3.0.0: `loki/loki-config.yaml`; retention `168h`, compaction interval `10m`, deletion delay `2h`, filesystem delete-request store. Configuration validation and readiness passed after startup stabilization.
-- Grafana: host port 3001 → container 3000; version `13.0.1+security-01`, database health `ok`.
-- cAdvisor: `v0.49.1`, healthy. Glances intentionally listens on port 61208 with host networking/PID mode.
-- Docker JSON logs: `max-size=10m`, `max-file=3`, applied through container recreation.
+- Prometheus: current scrape config and alert rule are in `docker/telemetry/prometheus/`; `promtool` checks passed. The supplied live Compose passed no explicit retention flags; Prometheus defaults to 15 days when no retention time or size is set ([official storage documentation](https://prometheus.io/docs/prometheus/latest/storage/)). The observed volume size was 3.72 GB with 14 GB free on Athena's root filesystem, so the local draft sets 15-day time retention and a 7 GB block-size cap. This cap does not include WAL/head usage and has not been deployed.
+- Loki 3.0.0: `docker/telemetry/loki/loki-config.yaml`; sample age and retention are `168h`, compaction interval `10m`, deletion delay `2h`, and `retention_enabled: true`. `-verify-config` passed.
+- Grafana: host port 3001 → container 3000; the supplied `find grafana` command listed no files. Dashboards and data sources in the Grafana database volume have not been exported.
+- cAdvisor: `0.60.5`, healthy. Glances intentionally listens on port 61208 with host networking/PID mode.
+- Alloy: the live Compose had no persistent storage mount. The local draft adds `alloy_data` at `/var/lib/alloy/data`; it has not been applied to Athena.
+- Docker logs: the live Compose source had no per-service `max-size`/`max-file` options. The local draft sets 10 MiB and three files per service; it has not been applied to Athena.
 - Journald: `SystemMaxUse=200M`, `RuntimeMaxUse=50M`, `MaxRetentionSec=7day`.
 
-Persistent volumes: `telemetry_grafana_data`, `telemetry_loki_data`, `telemetry_prometheus_data`. Full configuration excerpts, image tags and validation commands are in rebuild sections 25–50.
+Live persistent volumes: `telemetry_grafana_data`, `telemetry_loki_data`, `telemetry_prometheus_data`. The local Compose draft additionally declares `alloy_data`.
 
 ## Next validation
 
@@ -96,6 +97,6 @@ flowchart TB
 
 ## Post-migration verification and limits
 
-The operator reports healthy Prometheus, Loki, Grafana and cAdvisor, seven scrape targets up, preserved telemetry data, and fresh Hermes Docker logs retrieved from Athena through Loki. Hermes Alloy uses `host="hermes"`; its HTTP interface is `100.91.200.31:12345`. The exact migration date is not supplied.
+The migration report historically recorded seven targets up, preserved telemetry data, and fresh Hermes Docker logs retrieved from Athena through Loki. On 2026-12-06, the operator's Prometheus query returned eight `up` series with value `1`, including `probes`; containers were reported running after the disk repair. Hermes Alloy uses `host="hermes"`; its HTTP interface is Tailscale-bound.
 
-Image versions, retention values, volume names and the detailed 50-entry log check above are retained from the September baseline, not a new VM 102 configuration export. They require confirmation against the migrated stack. Grafana remains the detailed metrics/log interface; planned Olympus provides a lightweight overview. The report's general mention of Kubernetes dashboards does not establish collection of Kubernetes metrics or containerd logs.
+The 50-entry Hermes log check and Grafana version above remain September baseline evidence. Current image tags are mostly `latest`; no dashboards or provisioning files were exported. Grafana remains the detailed metrics/log interface; planned Olympus provides a lightweight overview. The report's general mention of Kubernetes dashboards does not establish collection of Kubernetes metrics or containerd logs.

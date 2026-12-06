@@ -11,6 +11,28 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - name: Validate Athena Compose model
+        run: docker compose -f docker/telemetry/docker-compose.yml config -q
+      - name: Validate Prometheus config and rules
+        run: |
+          docker run --rm --entrypoint=/bin/promtool \
+            -v "$PWD/docker/telemetry/prometheus:/p:ro" \
+            prom/prometheus:v3.15.0 check config /p/prometheus.yml
+          docker run --rm --entrypoint=/bin/promtool \
+            -v "$PWD/docker/telemetry/prometheus:/p:ro" \
+            prom/prometheus:v3.15.0 check rules /p/alert.rules.yml
+      - name: Verify Loki config
+        run: >-
+          docker run --rm --entrypoint=/usr/bin/loki
+          -v "$PWD/docker/telemetry/loki:/etc/loki:ro"
+          grafana/loki:3.0.0
+          -config.file=/etc/loki/loki-config.yaml -verify-config
+      - name: Check Alloy formatting
+        run: >-
+          docker run --rm --entrypoint=/bin/alloy
+          -v "$PWD/docker/telemetry/alloy:/etc/alloy:ro"
+          grafana/alloy@sha256:9acc2529bc1edb7f5b2bd801dd8334ebc80c158e3a9e5526ecd7c9a273d43189
+          fmt --test /etc/alloy/config.alloy
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
