@@ -16,7 +16,7 @@ Apollo's SATA storage is on the same physical host and is not an off-box copy. H
 
 ## Required recovery work
 
-- Independently verify the new VM101/VM102 archive compression and record results; keep restore testing marked not performed unless the operator chooses it.
+- Preserve the archive names, integrity-check evidence and checksums in the backup inventory; keep restore testing marked not performed unless the operator chooses it.
 - Establish protected off-host copies and record their location/access controls.
 - Establish Hermes VM 101 and Kubernetes persistent-data backup scope.
 - Include Apollo configuration, infrastructure credentials, required certificates/keys and management recovery material.
@@ -29,11 +29,11 @@ Proxmox backup operations belong on Apollo. Select current guest IDs (Athena 102
 
 ```mermaid
 flowchart TB
-    Start["Recovery planning<br/>Confirm current recovery points"] --> Apollo["Recover Apollo host and storage"]
+    Start["Recovery planning"] --> Apollo["Recover Apollo host and storage"]
     Apollo --> Network["Verify vmbr0, routing, firewall and Tailscale"]
     Network --> Athena["Recover Athena VM 102"]
     Network --> Hermes["Recover Hermes VM 101"]
-    Archive["Local post-repair VM101/102 backups exist<br/>Archive check and off-host copy pending"] -.-> Athena
+    Archive["Local post-repair VM101/102 archives<br/>Compression checked; restore untested"] -.-> Athena
     HBackup["Hermes backup baseline<br/>Pending"] -.-> Hermes
     Athena --> Telemetry["Verify telemetry data and service health<br/>Eight up series observed Dec 6"]
     Hermes --> K3s["Verify K3s Ready and workload data"]
@@ -41,7 +41,7 @@ flowchart TB
     Telemetry --> Validate["Record isolated recovery results"]
     K3s --> Validate
     Access --> Validate
-    Validate --> Pending["Automate backups, rotation and off-box copies"]
+    Validate --> Pending["Off-host copies and restore test pending"]
     classDef pending fill:#fff3cd,stroke:#9a6700,color:#24292f;
     class Start,Archive,HBackup,Pending pending;
 ```

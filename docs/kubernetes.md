@@ -1,6 +1,6 @@
 # V2 Kubernetes
 
-**Implemented:** single-node K3s on Hermes VM 101, replacing Athena's old installation. The [September 12 rebuild record](history/rebuild-history.md) reports Ubuntu 24.04.5, 4 vCPU, 32 GiB disk; RAM was increased from 4 GiB to **6 GiB** on 2026-09-14 as Kubernetes workloads are expected to grow (old Athena VM 100 was correspondingly reduced to 2 vCPU/2 GiB; replacement VM 102 resources are unspecified — see [infrastructure](infrastructure.md)).
+**Implemented:** single-node K3s on Hermes VM 101, replacing Athena's old installation. Hermes is Ubuntu 24.04.5, 4 vCPU, 6 GiB RAM and 32 GiB disk. Current Athena VM 102 allocation is 2 vCPU/2 GiB/32 GiB; see [infrastructure](infrastructure.md).
 
 | Item | Recorded state |
 |---|---|
@@ -31,7 +31,7 @@ Floci is now reported deployed on **Hermes** — deliberately via Docker Compose
 
 ## Observability integration — complete
 
-Hermes host metrics (Node Exporter), container metrics (a dedicated cAdvisor `0.60.5` — separate from Athena's pre-migration `v0.49.1` instance, upgraded specifically to fix a Floci/overlayfs metrics bug), and Docker logs (Grafana Alloy) are all confirmed flowing into Athena's Prometheus and Loki over Tailscale. See [observability](observability.md) and [rebuild history §63](history/rebuild-history.md#63-hermes--athena-observability-integration-complete).
+Hermes host metrics (Node Exporter), Docker container metrics (cAdvisor `0.60.5`) and Docker logs (Grafana Alloy) have been observed flowing to Athena's Prometheus/Loki. A recent Loki query returned 60 Hermes log lines in five minutes after Alloy was switched to the private bridge endpoint. This does not cover K3s/containerd pod logs or prove continuous delivery. See [observability](observability.md).
 
 ## Pending baseline and workloads
 

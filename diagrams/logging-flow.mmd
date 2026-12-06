@@ -1,13 +1,7 @@
-%% Operator-reported state synchronized 2026-10-09; no new live audit.
 flowchart LR
-    Docker["Athena — eight Docker containers<br/>JSON logs: 10m max-size / 3 files"]
-    Socket["Docker socket<br/>Read-only mount"]
-    Alloy["Grafana Alloy<br/>Labels: container / image / host"]
-    Loki["Loki 3.0.0<br/>Seven-day retention / persistent volume"]
-    Grafana["Grafana Explore"]
-    Docker --> Socket --> Alloy
-    Alloy -->|Push logs| Loki
-    Loki -->|Query results| Grafana
-    Evidence["Verification: fresh Grafana logs returned<br/>Complete container coverage not established"]
-    Grafana --- Evidence
-    HermesAlloy["Grafana Alloy on Hermes<br/>host=hermes"] -->|Push logs, incl. Floci| Loki
+    AthenaDocker["Athena Docker logs"] --> AlloyAthena["Alloy on Athena"]
+    HermesDocker["Hermes Docker logs"] --> AlloyHermes["Alloy on Hermes<br/>persistent state"]
+    AlloyAthena --> Loki["Loki on Athena<br/>168h retention"]
+    AlloyHermes -->|Private bridge; recent logs queried| Loki
+    Loki --> Grafana["Grafana Explore"]
+    K3s["K3s/containerd logs"] -.->|Not collected| Loki

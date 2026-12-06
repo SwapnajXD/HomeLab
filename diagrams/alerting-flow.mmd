@@ -1,18 +1,5 @@
-%% Operator-reported state synchronized 2026-10-09; no new live audit.
 flowchart TB
-    Prom["Prometheus on Athena"]
-    Rules["Mounted alert.rules.yml<br/>One rule validated"]
-    Prom -->|Evaluates locally| Rules
-    subgraph Historical["Historical notification design — V2 delivery test pending"]
-        Grafana["Grafana Alerting"]
-        Contact["Notification policy / Telegram contact point"]
-        Telegram["Telegram notification"]
-        Grafana --> Contact --> Telegram
-    end
-    Prom -.->|Metric queries — revalidate alert configuration| Grafana
-    Loki["Loki on Athena"] -.->|Log queries — revalidate alert configuration| Grafana
-    Hermes["Hermes host/container metrics feed Prom<br/>Kubernetes-level alert rules still pending"] --> Prom
-    Test["Pending: test firing, delivery and recovery notifications"]
-    Telegram -.-> Test
-    classDef pending fill:#fff3cd,stroke:#9a6700,color:#24292f;
-    class Test,Grafana,Contact,Telegram pending;
+    Prom["Prometheus"] --> Rule["InstanceDown rule"]
+    Prom --> Grafana["Grafana"]
+    Grafana -.-> Notify["Notification delivery not verified"]
+    Disk["Disk alert / external heartbeat pending"] -.-> Notify

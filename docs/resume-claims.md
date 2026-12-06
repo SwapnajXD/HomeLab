@@ -1,23 +1,25 @@
-# Resume claims
+# Interview-ready project claims
 
-These claims describe evidence in this repository. Host state and operator-reported results are not independently verified by this file.
+Use claims supported by repository evidence and identify operator-reported validation as such. Do not imply production use, high availability or tested disaster recovery.
 
-## Safe to claim now
+## Supported claims
 
-- Built and documented a single-host Proxmox homelab architecture separating virtualization/networking (Apollo), observability (Athena) and Kubernetes experiments (Hermes), based on the recorded project history.
-- Maintained operational shell scripts for bounded local health checks and a guarded Docker Compose telemetry restart; the current V2 Compose export is not present.
-- Documented an Athena observability stack using Prometheus, Grafana, Loki and Grafana Alloy, while recording that current deployment exports are missing from the repository.
-- Added a Prometheus `InstanceDown` alert rule as reference code; current deployment and notification delivery are unverified.
-- Documented Hermes as a single-node K3s lab and recorded a temporary Kubernetes Deployment/Service/Ingress exercise that was cleaned up; no application manifests or lasting K3s workload are present here.
-- Preserved historical Terraform examples for AWS-compatible S3 and DynamoDB resources. They are archived and do not establish current provisioning.
-- Documented an Athena migration with reported telemetry/data restore checks. Local post-repair backups for VMs 101 and 102 exist on Apollo Storage (2026-12-06); restore not yet tested, and off-host copies are not established.
+- Designed and operated a Proxmox-based homelab separating virtualization/networking, observability and Kubernetes experimentation across Apollo, Athena and Hermes.
+- Built a Prometheus/Grafana/Loki telemetry stack and integrated host and Docker metrics/logs from a single-node K3s VM.
+- Diagnosed Athena telemetry failures from disk exhaustion, identified an unextended LVM allocation, expanded the guest filesystem online, and verified service/target recovery.
+- Investigated repeated unclean shutdown evidence using NVMe/SATA SMART data and boot/journal history, documenting uncertainty instead of asserting a root cause.
+- Maintained sanitized configuration snapshots, incident records, backup evidence and explicit operational limitations in Git.
+- Practiced Kubernetes reconciliation, service discovery, scaling and ingress in a temporary exercise; the exercise was cleaned up and no persistent application workload is currently claimed.
 
-## Needs work first
+## State claims precisely
 
-- **Reproducible Terraform provisioning:** add and validate current modules for intended infrastructure; the active `terraform/` directory has no provider, resource or variable code.
-- **Automated backup and tested recovery:** implement scheduled backups with retention and protected off-box copies, then run and record an isolated restore drill with date and outcome.
-- **Current alert delivery:** export or configure current Grafana/Alertmanager notification settings and verify an alert reaches its destination; the repository has no Telegram configuration.
-- **Reproducible Athena observability deployment:** import sanitized current Compose, Prometheus scrape, Loki and Alloy configs, then validate them against the host.
-- **Persistent Hermes workload:** add deployable Kubernetes manifests for a real application, apply them, and record the resulting checks.
-- **Configuration management with Ansible:** author and validate playbooks for a defined host baseline; Ansible is currently mentioned as future work only.
-- **Repository-level alert coverage:** validate the retained rule and add any additional rules or Grafana alert provisioning required for the intended coverage; only one current reference Prometheus rule is present.
+- Post-repair VM 101/102 backups are local to Apollo and passed `zstd -t`; this verifies compression integrity, not restore or boot success.
+- The lab is one physical host and a single-node K3s cluster. There is no HA claim.
+- Hermes host and Docker telemetry has been observed in Athena. Kubernetes/containerd pod logs and Kubernetes-level metrics are not established.
+- Athena disk exhaustion was repaired. Apollo power reliability remains unresolved, and the SATA backup disk has concerning SMART attributes.
+- Terraform examples and Floci work are historical local AWS-compatible experiments. The active homelab is not Terraform-provisioned; real cloud deployment is not claimed.
+- No current Telegram integration, tested alert delivery, off-host backup or restore drill is established.
+
+## Not currently supported
+
+Do not claim production workloads/users, HA, automated infrastructure provisioning, tested disaster recovery, complete Kubernetes observability, current notification delivery or independent power-failure protection. See the [roadmap](roadmap.md) for next evidence-building work.

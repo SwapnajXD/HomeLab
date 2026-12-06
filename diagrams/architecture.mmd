@@ -1,36 +1,24 @@
-%% Operator-reported state synchronized 2026-10-09; no new live audit.
 flowchart TB
-    Artemis["Artemis — management workstation<br/>SSH / kubectl / Git"]
-    Tailnet["Tailscale — private management"]
-    Artemis --> Tailnet
-    Internet["Internet"] --- Router["Router — 192.168.1.1"]
-    Router --- WAN["Apollo Wi-Fi — 192.168.1.20/24"]
-
+    Artemis["Artemis — SSH / Git / kubectl"] --> Tailnet["Tailscale management"]
     subgraph Apollo["Apollo — Proxmox VE / 16 GiB RAM"]
-        Host["Infrastructure / routing / firewall"]
-        Bridge["vmbr0 — 10.10.10.1/24<br/>Private VM bridge; no physical port"]
-        Backups["SATA backup storage<br/>/mnt/pve/Storage"]
-        subgraph Athena["Athena — VM 102 / Ubuntu 24.04.5<br/>Resource allocation not supplied"]
-            Telemetry["Prometheus / Grafana / Loki / Alloy"]
-            Exporters["Node Exporter / cAdvisor<br/>Proxmox Exporter / Glances"]
-        end
-        subgraph Hermes["Hermes — VM 101 / Ubuntu 24.04.5<br/>4 vCPU / 6 GiB RAM / 32 GiB disk"]
-            K3s["Single-node K3s v1.36.4+k3s1<br/>Ready — 10.10.10.11"]
-            System["CoreDNS / Traefik / Local Path Provisioner<br/>Metrics Server / ServiceLB"]
-            K3s --- System
-            Floci["Floci — on-demand Docker Compose"]
-            HermesTelemetry["Node Exporter / cAdvisor / Alloy"]
-            Floci --> HermesTelemetry
-        end
-        Host --- Bridge
-        Host --- Backups
-        Bridge --- Telemetry
-        Bridge --- K3s
+      Bridge["vmbr0 — 10.10.10.1/24"]
+      Storage["Local VM and backup storage"]
+      subgraph Athena["Athena VM 102 — 2 vCPU / 2 GiB / 32 GiB disk"]
+        Metrics["Prometheus / Grafana / Loki"]
+        Agents["Alloy / Node Exporter / cAdvisor / exporters"]
+      end
+      subgraph Hermes["Hermes VM 101 — 4 vCPU / 6 GiB / 32 GiB disk"]
+        K3s["Single-node K3s — no persistent app workload"]
+        Floci["Floci — on-demand Docker Compose"]
+        HAgents["Alloy / Node Exporter / cAdvisor"]
+      end
+      Storage --> Athena
+      Storage --> Hermes
+      Bridge --> Athena
+      Bridge --> Hermes
     end
-    WAN --- Host
-    Tailnet -->|100.81.86.51| Host
-    Tailnet -->|100.93.224.83| Telemetry
-    Tailnet -->|100.91.200.31:6443 — TLS SAN configured| K3s
-    HermesTelemetry -->|Host/Docker metrics and Docker logs| Telemetry
-    K3s -.->|Kubernetes metrics and logs — pending| Telemetry
-    classDef pending fill:#fff3cd,stroke:#9a6700,color:#24292f;
+    HAgents -->|Host and Docker telemetry| Metrics
+    K3s -.->|Kubernetes metrics and containerd logs not collected| Metrics
+    Tailnet --> Apollo
+    Tailnet --> Athena
+    Tailnet --> Hermes

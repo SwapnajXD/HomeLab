@@ -1,38 +1,39 @@
-# V2 operations
+# Operations guide
 
-Current state follows the [post-migration report](history/athena-migration-report.md), incorporated 2026-10-09. Checks were reported by the operator, not run during this documentation update. Earlier procedures remain in the [September rebuild history](history/rebuild-history.md).
+This guide distinguishes dated operator evidence from procedures that still need validation. It is not a substitute for checking the current host before a change.
 
-## Command ownership
+## System ownership
 
-| System | Operations |
+| System | Role |
 |---|---|
-| Apollo | Proxmox, storage, routing/NAT, firewall, VM backups |
-| Athena VM 102 | Docker Compose telemetry, retention, guest packages |
-| Hermes VM 101 | K3s, Docker Compose applications, host/Docker telemetry |
-| Artemis | SSH, Git, kubeconfig and remote kubectl |
+| Apollo | Proxmox VE, storage, VM networking/routing and local snapshots |
+| Athena (VM 102) | Docker Compose observability stack |
+| Hermes (VM 101) | Single-node K3s lab, on-demand Floci and host/Docker telemetry |
+| Artemis | SSH, Git and remote Kubernetes administration |
 
-VM 100 has been deleted. Hestia CT 101 is retired and ID 101 now means Hermes VM 101; historical guest commands must not be replayed.
+VM 100 was deleted after the Athena migration. Hestia CT 101 is retired; current VM 101 is Hermes. Do not replay archive commands against current IDs.
 
-## Reported validation
+## Current recorded state (2026-12-06)
 
-- Athena migration preserved Prometheus, Grafana, Loki data and telemetry configuration.
-- Prometheus, Loki, Grafana and cAdvisor health checked; seven Prometheus targets up.
-- Fresh Hermes Docker logs queried on Athena at `100.93.224.83` through Loki.
-- Hermes single-node K3s remains Ready, with Traefik and Artemis access.
-- Apollo is currently running, but the [power-loss/unclean-shutdown issue](history/apollo-power-loss-2026-09.md) is unresolved. December SMART output reports 1,510 NVMe unsafe shutdowns and concerning SATA backup-disk attributes. GPU reseating restored display after the September incident; Gen1 x16 link negotiation remains unresolved.
+- Athena root LV was expanded online to 30 GiB after disk exhaustion. Prometheus, Loki and Grafana were reported running for at least 24 minutes after recovery; a Prometheus query returned eight `up=1` series.
+- Hermes Alloy is active, ordered after Tailscale and sends to Loki through Athena's private bridge. A recent query returned Hermes logs. Kubernetes/containerd logs are not collected.
+- Apollo's reboot/power-delivery cause remains unknown. The NVMe unsafe-shutdown count and SATA backup-disk SMART attributes are concerning; see the [hardware incident](history/apollo-power-loss-2026-09.md).
+- Local post-repair snapshot backups for VM101 and VM102 exist. Their compressed archives passed `zstd -t`; restore testing and off-host copies are not established.
+- The scheduled monthly backup job was configured with `repeat-missed 0`; no Dec 1 scheduler entries were supplied. Do not infer why the run was absent.
 
-## Maintenance lessons
+## Safe operational sequence
 
-Validate configuration before restart; inspect active targets, listeners and fresh logs. Verify recoverable backups before destructive actions. The old Athena VM and migration backups were deleted after validation, so establish a current VM 102 recovery point before relying on older backup instructions.
+Before changing infrastructure, identify the current guest ID and source config, check available storage, verify a recent recovery point, and preserve a console path. For monitoring changes, validate Compose and the service-specific configs, retain the existing telemetry volume names, and check service health and targets after a planned deployment. Keep credentials outside Git.
 
-Apollo's `amd_pstate`, USB/Wi-Fi initialization, firewall-service, metrics connection-refused and NVIDIA UCSI/I²C observations are separate investigation items, not established causes of the GPU/POST incident. The incident recommends returning the test PCIe setting to Auto; completion was not reported. Monitor for recurrence and defer further hardware changes while stable.
+After a deployment, record the exact change, host/time, validation output and any rollback. For a recovery claim, record archive integrity separately from an actual isolated restore and service/data validation.
 
-## Outstanding verification
+## Open operations work
 
-- Export current VM 102 resource allocation, guest kernel and sanitized telemetry configuration.
-- Reconcile the reported Apollo Proxmox version strings against a host export.
-- Establish current backup inventory, protected off-box copies, automation and isolated restore drills.
-- Validate Hermes workload policy, real PVC storage, rollout/rollback, Kubernetes metrics, host journals and K3s/containerd logs.
-- Test fresh alert firing, notification delivery and recovery; historical Telegram success does not establish current delivery.
+1. Establish independent off-host backups; no restore drill is planned yet, so keep recovery claims limited to local archives and compression checks.
+2. Address Apollo's repeated unclean shutdowns and SATA disk/cable concerns; do not keep the SATA disk as the sole backup copy.
+3. Add external heartbeat and disk-space alerting; verify notification delivery.
+4. Export Grafana dashboards/data sources and remaining host configuration.
+5. Decide backup schedule/retention, verify guest-agent operation, and document the missed December run without assuming a cause.
+6. Add Kubernetes/containerd metrics and logs only if required for the intended platform scope.
 
-Current host directories are recorded in [Hermes infrastructure](../infrastructure/hermes/README.md). Historical [runbooks](history/v1/runbook.md), [health checks](history/v1/health-checks.md) and [troubleshooting](history/v1/troubleshooting.md) retain their dated context.
+Historical procedures remain in [archived V1 runbooks](../archive/v1/documentation/runbook.md); check their dates and host IDs before applying any command.
