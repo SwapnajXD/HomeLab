@@ -77,13 +77,13 @@ Terraform/Floci examples remain as historical learning material; Floci is report
 
 Do not add Vault solely to expand the tool list. Hestia's retired Vaultwarden service and retained recovery material are separate from this planned infrastructure-secrets workflow.
 
-## Phase 11 — Backup & Recovery: Migration verified; current backup gap
+## Phase 11 — Backup & Recovery: Local backups exist; restore/off-box gap
 
 - [x] Preserve Hestia/V1 recovery material and verify the Hestia compressed backup.
-- [x] Historical VM 100 baseline backup passed Zstandard integrity testing; current availability is unconfirmed. Migration backups were removed.
+- [x] Historical VM 100 baseline backup passed Zstandard integrity testing; six VM100 archives remain on Apollo Storage (inventory checked 2026-12-06).
 - [ ] Define backup rotation and a Hermes backup baseline.
 - [x] Migrate Athena from VM 100 / Ubuntu 20.04 to VM 102 / Ubuntu 24.04 and verify restored telemetry; delete VM 100 after verification.
-- [ ] Establish a fresh VM 102 recovery point; migration backups and the old VM no longer provide rollback.
+- [x] Create post-repair local snapshot backups for VM 101 and VM 102 on 2026-12-06; archive compression and restore not yet tested.
 
 - [ ] Automate backups and maintain off-box copies.
 - [ ] Test restores, document recovery procedures, and perform regular recovery drills.
@@ -110,11 +110,11 @@ Historical Floci work demonstrates **Terraform-based cloud infrastructure workfl
 
 | Priority | Ordered work |
 |---|---|
-| Highest | 1. establish current backup inventory/recovery point; 2. audit K3s workload policy; 3. test ingress/storage and rollback; 4. deploy Olympus or another real application |
+| Highest | 1. verify current local backup archives and establish off-box copies; 2. audit K3s workload policy; 3. test ingress/storage and rollback; 4. deploy Olympus or another real application |
 | Next | Helm; CI/CD; GitOps; Ansible; secrets management; backup/restore automation; failure testing |
 | Later | Multi-node Kubernetes; real cloud; SLOs/error budgets; advanced infrastructure testing; additional automation |
 
-Multi-node Kubernetes is optional: add another VM/node to practice scheduling, node failure, rescheduling and cluster maintenance after the initial migration. It is not an initial Hermes requirement or an HA claim. Athena migration restore/data validation is reported complete; isolated disaster-recovery drills and ongoing backup coverage remain pending. Oracle is a possible later worker when available.
+Multi-node Kubernetes is optional: add another VM/node to practice scheduling, node failure, rescheduling and cluster maintenance after the initial migration. It is not an initial Hermes requirement or an HA claim. Athena migration restore/data validation is reported complete; Dec 6 local post-repair backups exist, while archive integrity verification, off-box copies, and ongoing backup coverage remain pending. Restore testing has not been performed. Oracle is a possible later worker when available.
 
 ## Engineering history and completion evidence
 

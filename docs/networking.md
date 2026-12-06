@@ -5,7 +5,7 @@ Current addresses follow the [post-migration report](history/athena-migration-re
 ```mermaid
 flowchart TB
     Internet["Internet"] --- Router["Router / gateway<br/>192.168.1.1"]
-    Router --- WAN["Apollo Wi-Fi — wlx002e2df0393b<br/>192.168.1.20/24"]
+    Router --- WAN["Apollo Wi-Fi — <redacted-wifi-interface><br/>192.168.1.20/24"]
     WAN --- NAT["Apollo IPv4 forwarding / MASQUERADE<br/>Default-route WAN detection at script execution"]
     NAT --- Bridge["vmbr0 — 10.10.10.1/24<br/>bridge-ports none"]
     Bridge --- Athena["Athena VM 102<br/>10.10.10.10"]

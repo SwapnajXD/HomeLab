@@ -4,7 +4,7 @@ Athena VM 102 is observability-only. The [post-migration report](history/athena-
 
 ## Metrics and logs
 
-The post-migration report verifies seven targets up and preservation of Prometheus, Grafana and Loki data. The table below is the last detailed target inventory (September 14); the latest report does not re-export job names or every scrape URL.
+The post-migration report verifies seven targets up and preservation of Prometheus, Grafana and Loki data. On 2026-12-06, after Athena's disk repair, a Prometheus `up` query returned eight series with value `1`, including the `probes` job. The table below is the last detailed target inventory (September 14); the new query did not re-export every scrape URL.
 
 | Prometheus job | Reported target / instance | Status |
 |---|---|---|

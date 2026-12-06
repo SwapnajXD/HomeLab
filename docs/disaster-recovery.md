@@ -2,11 +2,11 @@
 
 The [post-migration report](history/athena-migration-report.md), incorporated 2026-10-09, supersedes the September VM 100 recovery baseline. Exact migration and cleanup dates were not supplied.
 
-## Migration outcome and current recovery gap
+## Migration outcome and current recovery state
 
-Athena moved from VM 100 / Ubuntu 20.04 to VM 102 / Ubuntu 24.04. Prometheus, Grafana and Loki data and telemetry configuration were restored and verified. Health checks covered Prometheus, Loki, Grafana, cAdvisor, seven scrape targets and fresh Hermes → Loki logs.
+Athena moved from VM 100 / Ubuntu 20.04 to VM 102 / Ubuntu 24.04. Prometheus, Grafana and Loki data and telemetry configuration were restored and verified. Historical health checks covered Prometheus, Loki, Grafana, cAdvisor, seven scrape targets and fresh Hermes → Loki logs. The 2026-12-06 post-repair Prometheus query returned eight `up` series with value `1`, including `probes`.
 
-After successful verification, VM 100 and its disk were deleted. Migration backups temporarily held on `/mnt/pve/Storage` were also removed. This is evidence of a successful migration restore, not a standing rollback copy or a complete disaster-recovery drill. A retained VM 102 backup is not established by the supplied report.
+After successful migration verification, VM 100 and its disk were deleted. Apollo output supplied on 2026-12-06 shows old VM100 archives still present on `/mnt/pve/Storage`, along with local VM101/VM102 archives. Manual post-repair snapshot backup jobs for VM101 and VM102 completed successfully on 2026-12-06 at 10:45:34 and 10:46:38 IST respectively; each archive is about 5.9 GB. The new archives have not been independently checked with `zstd -t` and have not been restored. Both backups were crash-consistent: VM101's guest agent was not running, and VM102 had guest freeze disabled. No off-host copy is established. State accurately as: **local post-repair backups exist; restore not yet tested**.
 
 ## Historical material requiring inventory
 
@@ -16,7 +16,8 @@ Apollo's SATA storage is on the same physical host and is not an off-box copy. H
 
 ## Required recovery work
 
-- Create and verify a fresh Athena VM 102 recovery point; record its exact archive identifier and location.
+- Independently verify the new VM101/VM102 archive compression and record results; keep restore testing marked not performed unless the operator chooses it.
+- Establish protected off-host copies and record their location/access controls.
 - Establish Hermes VM 101 and Kubernetes persistent-data backup scope.
 - Include Apollo configuration, infrastructure credentials, required certificates/keys and management recovery material.
 - Define schedules, retention, protected off-box copies and recovery objectives.
@@ -32,9 +33,9 @@ flowchart TB
     Apollo --> Network["Verify vmbr0, routing, firewall and Tailscale"]
     Network --> Athena["Recover Athena VM 102"]
     Network --> Hermes["Recover Hermes VM 101"]
-    Archive["Fresh VM 102 backup required<br/>Migration backups removed"] -.-> Athena
+    Archive["Local post-repair VM101/102 backups exist<br/>Archive check and off-host copy pending"] -.-> Athena
     HBackup["Hermes backup baseline<br/>Pending"] -.-> Hermes
-    Athena --> Telemetry["Verify telemetry data and service health<br/>Seven targets and fresh Hermes logs"]
+    Athena --> Telemetry["Verify telemetry data and service health<br/>Eight up series observed Dec 6"]
     Hermes --> K3s["Verify K3s Ready and workload data"]
     Network --> Access["Verify Artemis SSH and API access"]
     Telemetry --> Validate["Record isolated recovery results"]

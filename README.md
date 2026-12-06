@@ -2,7 +2,7 @@
 
 A Proxmox-based Cloud/DevOps learning platform with separate infrastructure, observability, Kubernetes and management systems.
 
-**Documentation synchronized: 2026-10-09**, from the operator's [post-migration report](docs/history/athena-migration-report.md) and [September Apollo incident](docs/history/apollo-power-loss-2026-09.md). Athena now runs as VM 102; VM 100 was deleted after migration validation. Exact event dates were not supplied. These are reported results, not new live checks.
+**Documentation synchronized: 2026-12-06** from the operator's post-migration report, September Apollo incident, and read-only host output supplied for the pre-flight audit. Athena runs as VM 102; VM 100 was deleted after migration validation. Current host observations are dated snapshots, not uptime guarantees.
 
 ```text
 Artemis — Tailscale / SSH / kubectl / Git
@@ -20,7 +20,7 @@ Artemis — Tailscale / SSH / kubectl / Git
 | System | Current role and baseline |
 |---|---|
 | Apollo | Proxmox VE / Debian 13 (reported version details in the infrastructure guide), Ryzen 7 3700X, 16 GiB RAM; Wi-Fi WAN and private VM bridge |
-| Athena | VM 102, Ubuntu 24.04.5; Docker Compose telemetry; replacement VM resource allocation not supplied |
+| Athena | VM 102, Ubuntu 24.04.5; 2 vCPU, 2 GiB RAM, 32 GiB virtual disk; Docker Compose telemetry |
 | Hermes | Ubuntu 24.04.5; 4 vCPU, 6 GiB RAM (increased from 4 GiB), 32 GiB disk; K3s `v1.36.4+k3s1`, Ready; Floci on-demand via Docker Compose |
 | Artemis | Management workstation; working Kubernetes API access over Tailscale |
 
@@ -42,11 +42,11 @@ Current guides live in `docs/`, with dated records in `docs/history/` and obsole
 
 ## Validation and recovery
 
-The post-migration report records preserved Prometheus, Grafana and Loki data, healthy service endpoints, seven Prometheus targets up, and fresh Hermes Docker logs queried from Athena. Hermes remains a Ready single-node K3s cluster; cAdvisor `0.60.5` and host Alloy provide Docker telemetry.
+The post-migration report records preserved Prometheus, Grafana and Loki data. On 2026-12-06, after expanding Athena's root LV to 30 GiB, Prometheus, Grafana and Loki were reported Up for 24 minutes, and Prometheus returned eight `up` series with value `1`, including the `probes` job. This is a sampled status, not an uptime guarantee. Hermes remains a Ready single-node K3s cluster; cAdvisor `0.60.5` and host Alloy provide Docker telemetry.
 
-The migration backups and old VM 100 disk were removed after verification. A retained recovery point for VM 102 is not established; see [recovery](docs/disaster-recovery.md) before relying on historical archive paths. Apollo is operational after the power-loss incident; its GPU still negotiates Gen1 x16, with no active PCIe errors reported during investigation.
+Apollo Storage contains local post-repair snapshot backups for VM 101 and VM 102 created on 2026-12-06, each about 5.9 GB. Their compression integrity and restore behavior have not been tested; there is no off-host copy established. Six VM 100 backups and three LXC 101 archives also remain on Storage. The old VM 100 disk was removed after verification. See [recovery](docs/disaster-recovery.md); do not treat backups as tested recovery. Apollo is operational after the power-loss incident; its GPU still negotiates Gen1 x16, with no active PCIe errors reported during investigation.
 
-Current focus: deploy a real application on Hermes K3s. The [Olympus infrastructure dashboard](docs/olympus.md) is a candidate; D2Bus, additional nodes and Oracle as a possible worker remain later work. Backup automation, isolated restore drills and Kubernetes-level telemetry remain outstanding.
+Current focus: export the live configurations needed to reproduce the stack, then deploy a real application on Hermes K3s. The [Olympus infrastructure dashboard](docs/olympus.md) is a candidate; D2Bus, additional nodes and Oracle as a possible worker remain later work. Backup automation, off-host copies, and Kubernetes-level telemetry remain outstanding. Local post-repair backups exist; restore not yet tested.
 
 ## Repository
 
