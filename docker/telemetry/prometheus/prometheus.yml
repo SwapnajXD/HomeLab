@@ -1,0 +1,62 @@
+# Snapshot of Athena's authored config, supplied 2026-12-06.
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - "alert.rules.yml"
+
+scrape_configs:
+  - job_name: "prometheus"
+    static_configs:
+      - targets: ["localhost:9090"]
+        labels:
+          host: athena
+
+  - job_name: "node"
+    static_configs:
+      - targets: ["node-exporter:9100"]
+        labels:
+          host: athena
+      - targets: ["100.81.86.51:9100"]
+        labels:
+          host: apollo
+
+  - job_name: "cadvisor"
+    static_configs:
+      - targets: ["cadvisor:8080"]
+        labels:
+          host: athena
+
+  - job_name: "proxmox"
+    metrics_path: /pve
+    static_configs:
+      - targets: ["100.81.86.51"]
+        labels:
+          host: apollo
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - source_labels: [__param_target]
+        target_label: instance
+      - target_label: __address__
+        replacement: "proxmox-exporter:9221"
+
+  - job_name: "hermes"
+    static_configs:
+      - targets: ["100.91.200.31:9100"]
+        labels:
+          host: hermes
+
+  - job_name: "hermes-cadvisor"
+    static_configs:
+      - targets: ["100.91.200.31:8080"]
+        labels:
+          host: hermes
+
+  - job_name: "probes"
+    scheme: https
+    metrics_path: /metrics
+    scrape_interval: 60s
+    static_configs:
+      - targets: ["probes-794f.onrender.com"]

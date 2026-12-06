@@ -1,0 +1,6 @@
+# Sanitized shape of Athena's Proxmox exporter config.
+# Replace the placeholder locally; never commit a real password/token.
+default:
+  user: "root@pam"
+  password: "<redacted>"
+  verify_ssl: false

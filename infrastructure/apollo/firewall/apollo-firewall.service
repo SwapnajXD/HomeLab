@@ -1,0 +1,13 @@
+# Operator-supplied systemd unit snapshot, 2026-12-06.
+[Unit]
+Description=Apollo Firewall
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/apollo-firewall.sh
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

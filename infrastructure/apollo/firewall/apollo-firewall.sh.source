@@ -1,0 +1,55 @@
+# Sanitized source snapshot from /usr/local/sbin/apollo-firewall.sh,
+# supplied 2026-12-06. This is an audit export; do not execute this file.
+#!/bin/bash
+set -euo pipefail
+
+LAN_NET="10.10.10.0/24"
+
+MAX_RETRIES=15
+RETRY_COUNT=0
+WAN_IF=""
+
+echo "Detecting active default WAN route..."
+
+while [ "$RETRY_COUNT" -lt "$MAX_RETRIES" ]; do
+    WAN_IF=$(ip route | awk '/^default/ {print $5; exit}')
+
+    if [[ -n "$WAN_IF" ]]; then
+        break
+    fi
+
+    echo "No default route yet. Waiting 2s... ($((RETRY_COUNT + 1))/$MAX_RETRIES)"
+    sleep 2
+    RETRY_COUNT=$((RETRY_COUNT + 1))
+done
+
+if [[ -z "$WAN_IF" ]]; then
+    echo "ERROR: No default route found after waiting." >&2
+    exit 1
+fi
+
+echo "Detected WAN interface: $WAN_IF"
+
+while read -r rule; do
+    iptables -t nat ${rule/-A/-D}
+done < <(
+    iptables -t nat -S POSTROUTING |
+    grep "^-A POSTROUTING" |
+    grep -- "-s ${LAN_NET}" |
+    grep -- "-j MASQUERADE" || true
+)
+
+iptables -t nat -C POSTROUTING \
+    -s "$LAN_NET" \
+    -o "$WAN_IF" \
+    -j MASQUERADE 2>/dev/null || \
+iptables -t nat -A POSTROUTING \
+    -s "$LAN_NET" \
+    -o "$WAN_IF" \
+    -j MASQUERADE
+
+echo
+echo "Firewall configured successfully."
+echo "WAN Interface : $WAN_IF"
+echo "LAN Network   : $LAN_NET"
+echo "Port forwards : none"

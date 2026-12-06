@@ -1,8 +1,8 @@
 # Hermes infrastructure
 
-No host configuration was fetched from Hermes during the reorganization — the following is reported by the operator, not independently verified from a live export. Per the [rebuild record](../../docs/history/rebuild-history.md): Hermes is VM 101, Ubuntu 24.04.5, 4 vCPU, 6 GiB RAM (increased from 4 GiB on 2026-09-14), 32 GiB disk, LAN `10.10.10.11`, Tailscale `100.91.200.31`, running single-node K3s `v1.36.4+k3s1`. Floci is also reported running here via Docker Compose (on-demand, not continuous).
+The operator supplied sanitized [Netplan](01-hermes.yaml) and partial Alloy systemd unit output on 2026-12-06. The unit output confirms `Restart=always`, storage at `/var/lib/alloy/data`, and `$CONFIG_FILE` as the config path; `/etc/default/alloy` and the Alloy config contents were not supplied. Netplan is a source snapshot and has not been applied or validated here. Hermes is VM 101, Ubuntu 24.04.5, 4 vCPU, 6 GiB RAM, 32 GiB disk, LAN `10.10.10.11`, running single-node K3s `v1.36.4+k3s1`. Floci runs via Docker Compose on-demand, according to the operator.
 
-This directory is reserved for reviewed guest configuration exports and provisioning automation. The reported Netplan and K3s TLS SAN excerpts are in the [rebuild history](../../docs/history/rebuild-history.md); workload manifests belong in [kubernetes/](../../kubernetes/).
+This directory holds reviewed/sanitized guest configuration snapshots; workload manifests belong in [kubernetes/](../../kubernetes/). K3s configuration and TLS SAN export remain pending.
 
 ## Post-migration layout and telemetry
 

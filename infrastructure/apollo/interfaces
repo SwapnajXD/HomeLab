@@ -1,0 +1,17 @@
+# Operator-supplied /etc/network/interfaces snapshot from 2026-12-06.
+auto lo
+iface lo inet loopback
+
+iface nic0 inet manual
+
+auto vmbr0
+iface vmbr0 inet static
+    address 10.10.10.1/24
+    bridge-ports none
+    bridge-stp off
+    bridge-fd 0
+
+    # Enable IPv4 forwarding
+    post-up sysctl -w net.ipv4.ip_forward=1
+
+source /etc/network/interfaces.d/*
