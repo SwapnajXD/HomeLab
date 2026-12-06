@@ -19,7 +19,7 @@ VM 100 has been deleted. Hestia CT 101 is retired and ID 101 now means Hermes VM
 - Prometheus, Loki, Grafana and cAdvisor health checked; seven Prometheus targets up.
 - Fresh Hermes Docker logs queried on Athena at `100.93.224.83` through Loki.
 - Hermes single-node K3s remains Ready, with Traefik and Artemis access.
-- Apollo is operational after the [September power-loss incident](history/apollo-power-loss-2026-09.md). GPU reseating restored display and boot; Gen1 x16 link negotiation remains unresolved, with no active PCIe errors reported during investigation.
+- Apollo is currently running, but the [power-loss/unclean-shutdown issue](history/apollo-power-loss-2026-09.md) is unresolved. December SMART output reports 1,510 NVMe unsafe shutdowns and concerning SATA backup-disk attributes. GPU reseating restored display after the September incident; Gen1 x16 link negotiation remains unresolved.
 
 ## Maintenance lessons
 

@@ -32,6 +32,19 @@ Times below are from the supplied host outputs and operator report.
 - The logical volume was extended with `lvextend -r` to consume the volume group's free extents. The filesystem resize completed online.
 - Prometheus, Loki, and Grafana recovered. Prometheus returned eight active target series with `up=1`; Grafana's health endpoint reported its database OK; Loki's readiness endpoint returned HTTP 200.
 - Fresh post-repair VM 101 and VM 102 backups completed on December 6. Both were snapshot-mode, crash-consistent backups because the guest agents were unavailable or disabled. The archives were not restore-tested.
+- The operator later verified all seven checked archives with `zstd -t`, including both post-repair archives. This verifies compression integrity only; no restore/boot test has been performed. The post-repair archives have not yet been confirmed off-host.
+
+## Apollo power and storage follow-up
+
+Operator-supplied checks on December 6 strengthen the evidence for repeated unclean shutdowns, though they do not identify whether the cause is mains power, a PSU fault, overheating, or a forced reset:
+
+- NVMe SMART reported 1,510 unsafe shutdowns over 3,259 power cycles, with zero media errors and 11% percentage used.
+- The SATA backup disk reported SMART overall health `PASSED`, but attribute 187 (`Reported_Uncorrect`) had raw value 62,732 and normalized value 1; attribute 5 showed 22 reallocated sectors; attribute 199 showed 401 CRC errors. Pending and offline-uncorrectable sectors were zero. The drive should not be the only backup copy.
+- The SATA device was previously identified by `lsblk` as Seagate `ST3250318AS`; the long SMART self-test and follow-up error/self-test-log checks remain pending.
+- `dmesg` had no reported I/O errors. The root filesystem required orphan cleanup and the SATA filesystem journal required recovery after the abrupt stop.
+- Five renamed `.journal~` files failed journal verification. The operator reports that one, renamed during the December 6 boot, is corrupt from byte 5,616 and likely corresponds to the missing November 2–8 boot journal. This limits conclusions from the missing boot record.
+
+Record these as baselines for trend checks: SATA attribute 187 raw 62,732; attribute 199 raw 401; attribute 5 raw 22; NVMe unsafe shutdowns 1,510. Rising CRC errors would point toward checking the SATA cable/connectors; rising uncorrectable or reallocated counts would increase concern about the disk itself. These values were operator-supplied and were not re-read during this documentation update.
 
 ## Follow-up
 
@@ -41,5 +54,6 @@ Times below are from the supplied host outputs and operator report.
 - Hermes now targets Loki over Athena's private bridge; Hermes reports Loki readiness HTTP 200 and Alloy active after restart. A stale Codexa log replay was rejected with HTTP 400 by Loki's old-sample limit. Verify that fresh post-restart entries arrive; this rejection is separate from the 575 entries dropped during the outage.
 - Verify the off-host copy of the post-repair backups and record that restore testing remains outstanding.
 - Establish the outage start and end from retained filesystem metrics or host journals if available. Do not infer them from the restart count alone.
+- Copy verified archives to Artemis or another independent target, compare SHA-256 hashes, and keep the SATA disk out of the sole-copy role.
 - Apollo's retained journal has no boot recorded between November 2 and December 6; its backup scheduler journal has no entries for November 30–December 2. This is consistent with the December 1 backup being missed while the host was unavailable, but the available logs do not establish why the host was unavailable or whether journal data is complete. The configured job had `repeat-missed 0`.
-- Hermes Alloy's live unit does not order startup after `tailscaled.service`. It has `Restart=always` with a 100 ms restart delay, which should retry a failed startup. The earlier bind error after a November 2 boot remains an observed transient; no persistent failure was established. A proposed ordering drop-in is exported but has not been applied.
+- Hermes Alloy's live unit now orders startup after `tailscaled.service`; it has `Restart=always` with a 100 ms restart delay. The earlier bind error after a November 2 boot remains an observed transient; no persistent failure was established.

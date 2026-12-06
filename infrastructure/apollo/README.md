@@ -10,6 +10,6 @@ Future sanitized exports belong here: the actual Hermes VM definition, host inte
 
 ## Latest operator report
 
-Apollo remains a standalone Proxmox host with no physical HA. See the [current hardware/version inventory](../../docs/infrastructure.md) and [September power-loss investigation](../../docs/history/apollo-power-loss-2026-09.md). The GPU was reseated after a VGA debug LED/no-display incident; the host is operational, but the GPU link remains Gen1 x16. `pveversion -v` and `uname -r` output supplied 2026-12-06 is recorded in the infrastructure inventory.
+Apollo remains a standalone Proxmox host with no physical HA. See the [current hardware/version inventory](../../docs/infrastructure.md) and [power-loss investigation](../../docs/history/apollo-power-loss-2026-09.md). The GPU was reseated after a VGA debug LED/no-display incident; the host is currently running, but repeated unclean shutdowns and SATA backup-disk SMART findings leave power reliability unresolved. The GPU link remains Gen1 x16. `pveversion -v` and `uname -r` output supplied 2026-12-06 is recorded in the infrastructure inventory.
 
 Current guests are Hermes VM 101 and Athena VM 102. VM 100 and its disk were removed after Athena migration validation; historical VM100 backup archives remain on Storage.

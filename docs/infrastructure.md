@@ -16,7 +16,7 @@ VM 100 (Ubuntu 20.04) was retired and its disk deleted after Athena's telemetry 
 
 ## Apollo hardware and versions
 
-MSI X570-A PRO motherboard, MSI GTX 1660 SUPER 6 GB, Cooler Master MWE 750 White 230V V2 (`MPE-7501-ACABW-IN`) PSU, BIOS `E7C37AMS.HA0` dated 2020-09-07. The Ryzen CPU has no integrated graphics. See the [power-loss investigation](history/apollo-power-loss-2026-09.md) for GPU reseating, Gen1 x16 link negotiation, diagnostic evidence and deferred investigation.
+MSI X570-A PRO motherboard, MSI GTX 1660 SUPER 6 GB, Cooler Master MWE 750 White 230V V2 (`MPE-7501-ACABW-IN`) PSU, BIOS `E7C37AMS.HA0` dated 2020-09-07. The Ryzen CPU has no integrated graphics. The SATA backup device was identified by `lsblk` as Seagate `ST3250318AS` (Barracuda 7200.12, 250 GB HDD); operator-supplied December SMART results are concerning. NVMe reports 1,510 unsafe shutdowns. Apollo is currently running, but the unclean-shutdown/power-delivery issue is unresolved. See the [power-loss investigation](history/apollo-power-loss-2026-09.md) for SMART baselines, GPU reseating, Gen1 x16 link negotiation, and follow-up actions.
 
 Apollo `pveversion -v` output supplied on 2026-12-06 reports Proxmox VE `9.2.0`, `pve-manager 9.2.20`, `pve-qemu-kvm 11.0.3-3`, `qemu-server 9.2.8`, Ceph `19.2.6-pve4` and ZFS `2.4.4-pve1`; `uname -r` reports `7.0.14-19-pve`. Earlier records listed VE `9.2.2` and kernel `7.0.2-6-pve`; those are historical and superseded by this host output. `9.2.2` also appears as a component package version, not the Proxmox VE version.
 

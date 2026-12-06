@@ -3,7 +3,7 @@
 **Date:** September 2026
 **Host:** Apollo
 **Role:** Proxmox virtualization / homelab node
-**Status:** Operational
+**Status:** Apollo is running; recurring unclean shutdown/power-delivery issue unresolved
 
 ### Incident Summary
 
@@ -136,6 +136,21 @@ Potential future investigation areas, in controlled order:
 6. Consider PSU/power-delivery behavior if additional hardware symptoms appear.
 
 **Current decision:** Do not perform further hardware changes solely because of the Gen1 link. Monitor Apollo for recurrence of the original post-power-loss symptoms.
+
+### December 6, 2026 follow-up
+
+Later operator-supplied evidence changes the incident assessment. Apollo and Hermes booted within about one minute of each other on December 6, during the Athena disk-exhaustion incident. The operator had not established whether this reboot was intentional. Apollo's retained journal has a gap from November 2 to December 6; five renamed `.journal~` files fail verification, and one file renamed on December 6 is reportedly corrupt from byte 5,616. This makes the missing boot history incomplete evidence, not proof of a particular shutdown cause.
+
+SMART baselines supplied for the December 6 check:
+
+| Device | Reported result |
+| --- | --- |
+| NVMe | 1,510 unsafe shutdowns / 3,259 power cycles; 0 media errors; 11% used |
+| SATA backup disk, Seagate ST3250318AS | Overall SMART `PASSED`; attribute 187 raw 62,732 / normalized 1; attribute 5 reallocated sectors 22; attribute 199 CRC errors 401; pending and offline-uncorrectable sectors 0 |
+
+The NVMe count is strong evidence of repeated unclean shutdowns, consistent with power interruption, but does not distinguish mains loss from PSU, thermal, or reset causes. The SATA SMART result is concerning despite the overall `PASSED` label; do not rely on this disk as the only backup. Its CRC count can also reflect a cable/connector issue. No I/O errors were reported in `dmesg`; filesystem orphan cleanup and SATA journal recovery were reported after the abrupt stop. A long SATA SMART self-test and weekly baseline comparison remain pending. Check SATA cabling/connectors at a clean shutdown if CRC errors rise; consider replacing the disk if uncorrectable or reallocated counts rise.
+
+The operator reports that all seven checked backup archives pass `zstd -t`. This confirms compressed-stream integrity, not that a restored VM boots. Off-host copies and restore tests remain unconfirmed. A UPS sized using measured idle wall draw and configured for clean shutdown is a proposed mitigation; temperature monitoring under load and PSU investigation remain follow-ups if hard stops continue.
 
 ## Record provenance
 
