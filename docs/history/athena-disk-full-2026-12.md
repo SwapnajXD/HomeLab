@@ -16,7 +16,8 @@ Times below are from the supplied host outputs and operator report.
 
 | Time | Event |
 | --- | --- |
-| December 6, by 03:46 UTC | Athena root filesystem was full; Prometheus, Loki, and Grafana restarted repeatedly. Logs showed failed writes caused by `no space left on device`. |
+| 03:37–03:38 UTC (09:07–09:08 IST) | Apollo and Hermes booted within about one minute of each other. Whether this reboot was operator-initiated is unknown. |
+| By 03:46 UTC | Athena root filesystem was full; Prometheus, Loki, and Grafana restarted repeatedly. Logs showed failed writes caused by `no space left on device`. |
 | 03:46 UTC (09:16 IST) | Hermes Alloy reported dropping 575 entries after Loki refused the connection. |
 | Time not recorded | Root logical volume was extended online from 15 GiB to 30 GiB, including filesystem resize. |
 | 04:49 UTC (10:19 IST) | Athena observability containers started after the repair. |
@@ -38,3 +39,5 @@ Times below are from the supplied host outputs and operator report.
 - Hermes log delivery was verified with `logtest`, but K3s workloads running under containerd are not currently included in the Docker log collection path. Track that as a Phase 5 observability gap.
 - Verify the off-host copy of the post-repair backups and record that restore testing remains outstanding.
 - Establish the outage start and end from retained filesystem metrics or host journals if available. Do not infer them from the restart count alone.
+- Apollo's retained journal has no boot recorded between November 2 and December 6; its backup scheduler journal has no entries for November 30–December 2. This is consistent with the December 1 backup being missed while the host was unavailable, but the available logs do not establish why the host was unavailable or whether journal data is complete. The configured job had `repeat-missed 0`.
+- Hermes Alloy's live unit does not order startup after `tailscaled.service`. It has `Restart=always` with a 100 ms restart delay, which should retry a failed startup. The earlier bind error after a November 2 boot remains an observed transient; no persistent failure was established. A proposed ordering drop-in is exported but has not been applied.

@@ -1,0 +1,37 @@
+// Snapshot supplied by the operator on 2026-12-06.
+// The Loki URL is the observed live Tailscale endpoint; switching to the
+// private bridge endpoint has been verified reachable but is not yet applied.
+logging {
+  level = "info"
+}
+
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "docker_logs" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    replacement   = "$1"
+    target_label  = "container"
+  }
+}
+
+loki.write "athena" {
+  endpoint {
+    url = "http://100.93.224.83:3100/loki/api/v1/push"
+  }
+
+  external_labels = {
+    host = "hermes",
+  }
+}
+
+loki.source.docker "docker" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.docker_logs.output
+  forward_to = [loki.write.athena.receiver]
+}

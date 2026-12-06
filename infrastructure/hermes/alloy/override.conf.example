@@ -1,0 +1,4 @@
+# Proposed systemd drop-in; not yet applied on Hermes.
+[Unit]
+After=network-online.target tailscaled.service
+Wants=network-online.target
