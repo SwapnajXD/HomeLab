@@ -50,8 +50,8 @@ Record these as baselines for trend checks: SATA attribute 187 raw 62,732; attri
 
 - Configure and verify disk-usage alerting and an external heartbeat so monitoring failure is detected outside Athena.
 - Keep Prometheus retention bounded and review storage growth. The deployed configuration sets 15 days and a 7 GiB TSDB block-size cap; Loki retention is 168 hours with compactor retention enabled.
-- Hermes log delivery was verified with `logtest`, but K3s workloads running under containerd are not currently included in the Docker log collection path. Track that as a Phase 5 observability gap.
-- Hermes now targets Loki over Athena's private bridge; Hermes reports Loki readiness HTTP 200 and Alloy active after restart. A stale Codexa log replay was rejected with HTTP 400 by Loki's old-sample limit. Verify that fresh post-restart entries arrive; this rejection is separate from the 575 entries dropped during the outage.
+- Hermes log delivery was verified with `logtest` and a Loki query returning 60 `{host="hermes"}` entries within a five-minute window after the endpoint change. K3s workloads running under containerd are not currently included in the Docker log collection path.
+- Hermes now targets Loki over Athena's private bridge; Hermes reported Loki readiness HTTP 200 and Alloy active after restart. A stale Codexa log replay was rejected with HTTP 400 by Loki's old-sample limit. This rejection is separate from the 575 entries dropped during the outage.
 - Verify the off-host copy of the post-repair backups and record that restore testing remains outstanding.
 - Establish the outage start and end from retained filesystem metrics or host journals if available. Do not infer them from the restart count alone.
 - Copy verified archives to Artemis or another independent target, compare SHA-256 hashes, and keep the SATA disk out of the sole-copy role.

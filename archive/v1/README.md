@@ -7,6 +7,7 @@ Historical material is preserved here for reference, not active deployment:
 - `terraform/`: Floci and LocalStack examples.
 - `scripts/`: retired dashboard data-fetch jobs.
 - `data/`: locally preserved generated dashboard JSON, still ignored by Git.
+- `documentation/`: superseded V1 runbooks, inventories, roadmaps and validation records.
 
 Archived scripts and deployment snapshots retain original absolute host paths, endpoints and dependencies. They are not relocated runnable deployments. Do not replay them against Olympus V2. For example, `configs/apollo/101.conf` defines retired Hestia, while current VM 101 is Hermes.
 

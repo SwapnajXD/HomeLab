@@ -30,7 +30,7 @@ Each entry follows the same shape: **Date → What happened → What broke → R
 | 2026-07-26 → 07-31 | Apollo firewall recurrence — boot-time race condition (`network.target` → `network-online.target` → retry loop + `Restart=on-failure`) | ✅ Complete, hardened |
 | 2026-07-18 | Live infrastructure audit — reconciled documentation against real running systems on all three hosts | ✅ Complete |
 
-**Note on the Dashboard's final status:** the raw notes originally contained two different endings for the Olympus Dashboard, since resolved. The custom Homepage widget's `custom.js` was emptied out on 2026-06-27 for being too fragile and tightly coupled to Homepage's internals (a separate, unrelated `custom.css` visual theme was later added/kept — purely cosmetic, no data logic). The FastAPI backend behind the original widget survived that round and stayed in use for a while — but as of **2026-07-10**, it was decommissioned from active deployment as well: the container was stopped and its fetch scripts/cron jobs were disabled. **The code itself was intentionally kept in the repository** (`docker-compose/dashboard-api/`, `scripts/fetch_*.sh`) rather than deleted — it's real, working engineering worth having visible, even though it's not part of the live deployment. Hestia's Homepage now runs stock (plus that unrelated theme), with no runtime backend dependency. K3s is unaffected and remains in active use. See the 2026-07-10 entry below and `changelog.md` (Phase 11) for details.
+**Note on the Dashboard's final status:** the raw notes originally contained two different endings for the Olympus Dashboard, since resolved. The custom Homepage widget's `custom.js` was emptied out on 2026-06-27 for being too fragile and tightly coupled to Homepage's internals (a separate, unrelated `custom.css` visual theme was later added/kept — purely cosmetic, no data logic). The FastAPI backend behind the original widget survived that round and stayed in use for a while — but as of **2026-07-10**, it was decommissioned from active deployment as well: the container was stopped and its fetch scripts/cron jobs were disabled. **The code itself was intentionally kept in the repository** rather than deleted. Hestia's Homepage was subsequently retired. K3s was later rebuilt on Hermes. See the 2026-07-10 entry below and [retirement record](retired-services.md) for details.
 
 ---
 
@@ -89,7 +89,7 @@ When a node looks "offline," check in this order rather than assuming Tailscale 
 
 This isolates LAN vs. Internet vs. DNS vs. Tailscale failures quickly instead of chasing the wrong layer.
 
-**Side note:** During the outage, Floci was evaluated as a LocalStack alternative (MIT-licensed, no auth tokens, Docker-backed Lambda/ECS/EKS/RDS/etc., lighter footprint) — it was later adopted (see `changelog.md` Phase 7).
+**Side note:** During the outage, Floci was evaluated as a LocalStack alternative and later adopted; see the [rebuild history](rebuild-history.md).
 
 **Status:** Resolved. No recurrence noted in later logs.
 
@@ -217,7 +217,7 @@ After the mobile-timing fix, the widget still accumulated hundreds of lines of D
 4. Sync live configs to Git *before* tearing anything down.
 5. Prefer the simplest solution that meets the actual need.
 
-**Reconciling with later docs (resolved 2026-07-10):** This cleanup emptied out the fragile *frontend widget code*; the backend Dashboard API and K3s cluster were kept running afterward through a more maintainable integration path (Phase 9 in `changelog.md`). That backend has since been decommissioned from active deployment too — the whole Dashboard API concept (FastAPI service, fetch scripts, cron jobs) stopped running on 2026-07-10, and Hestia now runs Homepage in a stock-plus-theme configuration with no backend dependency at all. **The Dashboard API's source code remains in the repository** as a deliberate portfolio decision — see `changelog.md` (Phase 11) and `architecture.md` for the current state.
+**Reconciling with later docs (resolved 2026-07-10):** This cleanup emptied out the fragile *frontend widget code*. The backend Dashboard API was later decommissioned from active deployment on 2026-07-10; its source was retained as historical material. Hestia was subsequently retired. See the [retirement record](retired-services.md) and [current architecture](../architecture.md).
 
 ---
 

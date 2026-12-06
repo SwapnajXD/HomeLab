@@ -408,3 +408,6 @@ The Olympus HomeLab has evolved from a simple virtualization host into a product
 - Port 3000 return-path NAT rule is defined in config but not applied live — low priority.
 - Recurring `dockerd` DNS resolver errors on Athena — informational, not yet investigated.
 - MyAnimeList (MAL) dashboard integration and reading/library tracking automation are both moot — the dashboard itself has been decommissioned from deployment (kept here only as historical context; code retained in repo).
+# Superseded legacy changelog
+
+This duplicated phase-by-phase chronology is retained for historical context. Its later status conflicts with the V2 rebuild and December 2026 host evidence. Use [`docs/history/project-timeline.md`](../../docs/history/project-timeline.md) and the current guides instead.

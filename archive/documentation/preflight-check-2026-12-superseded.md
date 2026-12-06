@@ -146,3 +146,6 @@ Repository command: `rg --files --hidden infrastructure docker`. Active configs 
 - The LV extension is complete. A later Athena `docker ps` showed Prometheus/Grafana/Loki Up for 24 minutes. Post-repair snapshot backup jobs for VMs 101 and 102 both completed successfully on Dec 6; their new archives were not separately compression-tested and no restore drill was performed, per operator preference. Still check Grafana dashboards/data sources, current Hermes log arrival, retention, and alerting/heartbeat. Record outage dates once established.
 - Gitleaks remains unresolved; install/run it only in a separate authorized security scan because the audit forbids package installation.
 - No repo files other than this report were changed. The working tree already contained unrelated modified files and untracked `docs/resume-claims.md` and `portfolio-export/`; they were left untouched.
+# Superseded preflight snapshot
+
+This is the original December 2026 point-in-time audit, preserved without rewriting its historical findings. Later evidence supersedes several statuses, including Athena disk capacity/recovery, current telemetry health, backup archive integrity, and Hermes Alloy log delivery. Use the current guides and incident records for the reconciled status.

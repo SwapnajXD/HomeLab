@@ -1,6 +1,6 @@
 # Repository reorganization — 2026-09-12
 
-The V2 repository was reorganized locally after the rebuild documentation update. This changes repository paths, not paths or services on Apollo, Athena or Hermes. No live configuration was fetched and no deployment was performed.
+This records the September 2026 repository reorganization and its state at that time. It is historical: later work imported sanitized Apollo/Hermes snapshots and Athena telemetry configuration. Use [configuration status](../configuration-exports.md) for the reconciled export inventory.
 
 ## Path map
 
@@ -10,7 +10,7 @@ The V2 repository was reorganized locally after the rebuild documentation update
 | `HOMELAB_ROADMAP.md` | `docs/roadmap.md` — single active roadmap |
 | Root roadmap pointer | `archive/documentation/roadmap-pointer-pre-reorganization.md` |
 | `rebuild-history.md` | `docs/history/rebuild-history.md` |
-| `docs/historical/` | Dated records in `docs/history/`; obsolete guides in `docs/history/v1/` |
+| `docs/historical/` | Dated records in `docs/history/`; obsolete V1 guides moved to `archive/v1/documentation/` |
 | Root Mermaid files | `diagrams/`; architecture and networking filenames shortened |
 | `architecture/README.md` | `diagrams/README.md` |
 | Old diagram archive | `archive/documentation/diagrams/` |
@@ -28,7 +28,7 @@ The active Kubernetes namespace, workload, service, ingress, config, storage and
 
 - Apollo's old `101.conf` is a Hestia LXC definition, not Hermes VM 101. The network backup also differs from the reported V2 network; both are archived.
 - The old telemetry Compose uses Promtail, omits several reported V2 containers and references unavailable host-local files. Its associated Prometheus config has three target jobs rather than the five reported in V2. The old files are archived without rewriting their historical configuration.
-- `infrastructure/athena/prometheus/alert.rules.yml` is a retained reference copy, explicitly marked as requiring comparison with Athena. A current sanitized `prometheus.yml` and complete telemetry Compose/Loki/Alloy/exporter configuration remain to be imported.
+- At the time of this record, current Athena telemetry exports remained pending. The later sanitized Compose, Prometheus, Loki and Alloy snapshots are under `docker/telemetry/`.
 - The archived dashboard API and fetch jobs retain original absolute host paths. These are historical dependencies, not broken paths in active automation. Historical command transcripts and snapshot README files likewise retain their original path context.
 - The former LocalStack provider lockfile was tracked despite the general ignore rule. An exact archive-path exception preserves its trackability. Dashboard data and credentials remain ignored.
 

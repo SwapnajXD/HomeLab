@@ -1,6 +1,6 @@
 # Post-migration HomeLab report
 
-Operator-supplied account incorporated on **2026-10-09** from `update.txt`; the exact migration date was not supplied. This supersedes the September 12–14 baseline where it describes later changes. No live inspection was performed. The source account below is retained to preserve all reported details and intentions; statements about current health refer to its reporting time.
+Operator-supplied account incorporated on **2026-10-09** from `update.txt`; the exact migration date was not supplied. This is a historical source record, not current status: December 2026 host output and the current guides supersede its claims about VM resources, current exports, service health and backup inventory. The source account below is retained to preserve reported details and intentions; statements about current health refer only to its reporting time.
 
 Interpretation limits: the supplied Proxmox VE `9.2.0` and `pve-manager 9.2.20` strings are recorded verbatim, not reconciled against a host export. VM 102 CPU, RAM, disk allocation and kernel were not supplied. Removal of migration backups does not establish which other historical archives still exist. Olympus is an intended workload, not a confirmed deployment; general Grafana capabilities do not establish Kubernetes telemetry coverage.
 
