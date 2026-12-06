@@ -23,6 +23,7 @@ Times below are from the supplied host outputs and operator report.
 | 04:49 UTC (10:19 IST) | Athena observability containers started after the repair. |
 | After recovery | Root showed about 15 GiB used and 14 GiB available. Prometheus, Loki, and Grafana stayed up for at least 24 minutes; Prometheus targets returned up. |
 | Later verification | An operator-generated Hermes `logtest` reached Loki within seconds. Loki had no recent errors, and Alloy's sent counter was 118. |
+| December 6, 07:08 UTC | Hermes Alloy was restarted after switching its Loki endpoint to Athena's private bridge. Its journal shows Loki rejected a replayed Codexa entry timestamped November 7 because the entry exceeded Loki's configured age limit. |
 
 ## Impact and recovery
 
@@ -37,6 +38,7 @@ Times below are from the supplied host outputs and operator report.
 - Configure and verify disk-usage alerting and an external heartbeat so monitoring failure is detected outside Athena.
 - Keep Prometheus retention bounded and review storage growth. The deployed configuration sets 15 days and a 7 GiB TSDB block-size cap; Loki retention is 168 hours with compactor retention enabled.
 - Hermes log delivery was verified with `logtest`, but K3s workloads running under containerd are not currently included in the Docker log collection path. Track that as a Phase 5 observability gap.
+- Hermes now targets Loki over Athena's private bridge; Hermes reports Loki readiness HTTP 200 and Alloy active after restart. A stale Codexa log replay was rejected with HTTP 400 by Loki's old-sample limit. Verify that fresh post-restart entries arrive; this rejection is separate from the 575 entries dropped during the outage.
 - Verify the off-host copy of the post-repair backups and record that restore testing remains outstanding.
 - Establish the outage start and end from retained filesystem metrics or host journals if available. Do not infer them from the restart count alone.
 - Apollo's retained journal has no boot recorded between November 2 and December 6; its backup scheduler journal has no entries for November 30–December 2. This is consistent with the December 1 backup being missed while the host was unavailable, but the available logs do not establish why the host was unavailable or whether journal data is complete. The configured job had `repeat-missed 0`.

@@ -1,6 +1,6 @@
-// Snapshot supplied by the operator on 2026-12-06.
-// The Loki URL is the observed live Tailscale endpoint; switching to the
-// private bridge endpoint has been verified reachable but is not yet applied.
+// Hermes config supplied by the operator on 2026-12-06 and updated to use
+// Athena's private bridge endpoint. The operator reports Alloy restarted and
+// Loki /ready returned HTTP 200. Loki separately rejected an old replay entry.
 logging {
   level = "info"
 }
@@ -22,7 +22,7 @@ discovery.relabel "docker_logs" {
 
 loki.write "athena" {
   endpoint {
-    url = "http://100.93.224.83:3100/loki/api/v1/push"
+    url = "http://10.10.10.10:3100/loki/api/v1/push"
   }
 
   external_labels = {
