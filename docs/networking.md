@@ -1,6 +1,6 @@
 # Networking and access
 
-See [architecture](architecture.md) for the complete platform flow and [security](security.md) for firewall scope. Values below are recorded snapshots, not a live exposure audit.
+See [architecture](architecture.md) for the permanent infrastructure flow and [security](security.md) for firewall scope. Values below are recorded snapshots, not a live exposure audit.
 
 ## Network topology
 
@@ -25,7 +25,7 @@ flowchart TB
     Tailnet -->|100.91.200.31:6443 — matching TLS SAN| Hermes
 ```
 
-## Central service and port inventory
+## Shared infrastructure service and port inventory
 
 | Host | TCP port | Purpose | Recorded access path / evidence |
 |---|---|---|---|
@@ -35,12 +35,8 @@ flowchart TB
 | Hermes | 443 | Traefik HTTPS ingress | ServiceLB recorded; TLS application acceptance not established |
 | Hermes | 6443 | Kubernetes API | Artemis endpoint `https://100.91.200.31:6443`, matching TLS SAN reported |
 | Hermes | 4566 | Floci API | `http://hermes:4566`, existing emulator access |
-| Hermes | 8081 | Floci emulated ALB HTTP | Host mapping `8081:80` |
+| Hermes | 8081 | Floci HTTP frontend | Recorded host mapping `8081:80`; project emulated ALB access is in the temporary inventory |
 | Hermes | 6379–6399, 7001–7099, 9200–9299 | Additional Floci published ranges | Reported ranges; exact live mappings/purposes not exported |
-| Hermes | 30080 | GitOps Dev | Tailscale-protected NodePort |
-| Hermes | 30081 | GitOps Prod | Tailscale-protected NodePort |
-| Hermes | 30082 | DeployLab Dev | Tailscale-protected NodePort |
-| Hermes | 30083 | DeployLab Prod | Tailscale-protected NodePort |
 | Hermes | 32171, 31989 | Traefik NodePorts | Historical inspection; port/protocol assignment not established here |
 | Hermes | 12345 | Native Alloy HTTP | Recorded Tailscale bind `100.91.200.31:12345` |
 | Hermes | 9100, 8080 | Node Exporter, cAdvisor | Existing Prometheus scrape targets over Tailscale |
@@ -52,17 +48,10 @@ flowchart TB
 
 Athena network `telemetry_telemetry-net` was observed as subnet `172.18.0.0/16`, bridge `br-750e7271fbc0`. The bridge identifier can change if the network is recreated. Grafana uses `http://prometheus:9090` internally; the existing Loki datasource remains on Athena infrastructure.
 
-## Application access
+## Temporary project ports and routes
 
-| Application | Namespace | Observed ClusterIP | Service port | Tailscale URL |
-|---|---|---|---:|---|
-| GitOps Dev | gitops-dev | 10.43.126.63 | 80 | http://100.91.200.31:30080 |
-| GitOps Prod | gitops-prod | 10.43.247.62 | 80 | http://100.91.200.31:30081 |
-| DeployLab Dev | gitops-dev | 10.43.225.169 | 80 | http://100.91.200.31:30082 |
-| DeployLab Prod | gitops-prod | 10.43.162.139 | 80 | http://100.91.200.31:30083 |
+The four GitOps/DeployLab NodePorts (30080–30083), their observed ClusterIPs and ingress hostnames are excluded from the permanent service inventory. Their [separate project access inventory](project-validation.md#recorded-project-access-inventory) preserves acceptance values and the Argo refresh lesson. `dev`/`prod` are project environments, not permanent HomeLab services.
 
-ClusterIPs are deployment-time observations and may change on service recreation. These direct URLs require neither hosts-file edits nor SSH tunnels. Existing Traefik ingress names remain `dev.gitops.lab`, `prod.gitops.lab`, `dev.deploylab.lab`, `prod.deploylab.lab`; clients can supply a Host header for checks without local DNS changes.
-
-Configuration PR #27 introduced optional NodePort services: feature commit `de3f598`, merged main `5018b5e`, four trusted checks passed, no administrator bypass. Chart default is ClusterIP. Schema permits only ClusterIP/NodePort, requires nodePort for NodePort (30000–32767), and prohibits it for ClusterIP. No image rebuild/change or direct kubectl service mutation was used. A hard Argo refresh was needed after merge before actual services changed. See [operations](operations.md).
+Kubernetes project teardown is pending. Excluding endpoints from this inventory does not prove they are closed or remove the installed guards/dependencies. Continue to use the [recorded firewall scope](security.md) and [configuration lifecycle inventory](configuration-exports.md) when assessing existing exposure. Shared k3s API/Traefik and Floci frontend ports describe infrastructure capabilities, not a requirement to retain any project application or emulated ALB.
 
 Older Hestia DNAT/interface details remain historical. Tailnet IPs are private operational identifiers. Neither the NodePort guard nor the Prometheus guard establishes that every service or the whole cluster is Tailscale-only.

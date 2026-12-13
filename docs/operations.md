@@ -1,8 +1,12 @@
 # Operations guide
 
-Current responsibilities: Apollo provides VMs/backups, Hermes provides k3s/GitOps/Floci/native Alloy, Athena provides central Docker observability, Artemis provides administration. Hestia CT 101 and Athena VM 100 are retired; Hermes now uses QEMU VM 101 and Athena uses VM 102. Never replay archived commands by guest ID alone.
+Current responsibilities: Apollo provides VMs/backups, Hermes provides shared k3s/Docker experimentation, on-demand Floci and native Alloy, Athena provides central Docker observability, Artemis provides administration. Hestia CT 101 and Athena VM 100 are retired; Hermes now uses QEMU VM 101 and Athena uses VM 102. Never replay archived commands by guest ID alone.
 
 Run inspection commands on the named host. The inspection examples below are read-only. Procedures labelled service-impacting change state and were not executed by this documentation update. Check recent evidence, disk capacity, recovery points and console access before later maintenance. Keep credentials out of terminal captures and Git.
+
+## Operational scope
+
+HomeLab services support independent temporary projects. Cluster node/system health and shared telemetry are infrastructure concerns; project namespace/Application/service and endpoint checks below apply only to the recorded validation environment while present. They are not permanent service acceptance requirements. **Kubernetes project teardown is pending.** Consult [project ownership](project-validation.md) before later cleanup; no commands were executed for this correction.
 
 ## Kubernetes health — Hermes
 
@@ -22,7 +26,7 @@ sudo k3s kubectl get pvc -A
 
 Compare desired replicas and immutable image references with reviewed environment values. Production normally has four workload pods and capacity for one additional surge; coordinate sequential production rollouts. Do not change quota or scale workloads merely to bypass a failed rollout. Argo CD must remain the deployment authority.
 
-## NodePort troubleshooting
+## Temporary project NodePort troubleshooting
 
 1. Inspect actual services, rather than relying only on Argo's status badge:
 
@@ -58,7 +62,7 @@ done
 
 Correlate timeout results with guard drop-counter changes after NodePorts exist. Earlier pre-deployment timeouts alone are insufficient acceptance evidence.
 
-## Application endpoint checks — Artemis
+## Temporary project endpoint checks — Artemis
 
 Both application sources implement `/`, `/healthz`, `/readyz`, `/version`, `/metrics`. DeployLab additionally provides `/api/runtime`. Requests generate limited operational traffic/logs; no builds, scans or load tests are needed.
 

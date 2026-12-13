@@ -1,9 +1,9 @@
 # Evidence-supported project claims
 
-Use dated acceptance evidence and distinguish operator verification from independent checks. See [status](STATUS.md) for the source and limits.
+Separate permanent HomeLab operations from independent projects temporarily validated with its resources; retain project outcomes as historical evidence. Kubernetes project teardown is pending, not completed. See [project lifecycle](project-validation.md). Use dated acceptance evidence and distinguish operator verification from independent checks. See [status](STATUS.md) for the source and limits.
 
-- Operated a Proxmox HomeLab separating virtualization, central observability and Kubernetes/GitOps responsibilities across Apollo, Athena and Hermes.
-- Built a CI-to-GitOps delivery path with validated immutable GHCR digests, protected configuration PRs, trusted promotion policy and Argo CD reconciliation into development/production.
+- Operated a Proxmox HomeLab separating virtualization, central observability and shared Kubernetes experimentation responsibilities across Apollo, Athena and Hermes.
+- For the independent temporary Kubernetes project, built a CI-to-GitOps delivery path with validated immutable GHCR digests, protected configuration PRs, trusted promotion policy and Argo CD reconciliation into development/production.
 - Integrated the stateless DeployLab Flask application with health probes, resource controls and configured pod security restrictions; demonstrated a Git-controlled rollback of the GitOps demo.
 - Extended existing Prometheus/Grafana/Loki with native Alloy service/pod discovery, per-pod DeployLab metrics, structured Kubernetes logs, restricted observer RBAC and scheduled short-lived token renewal.
 - Configured four direct NodePorts with a dedicated pre-DNAT nftables guard and recorded browser access through Tailscale.

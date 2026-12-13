@@ -1,5 +1,8 @@
 # Dedicated firewall recovery
 
+Scope: shared host/Docker telemetry and networking must be preserved. Kubernetes observer, application scrape/log/rule/dashboard and NodePort procedures refer to the [temporary project validation environment](../project-validation.md). Kubernetes project teardown is pending; this runbook is retained for any still-installed resources, not as a requirement to keep them permanently. Host guards and startup dependencies must be reviewed before eventual removal.
+
+
 **Planned, service-impacting and untested. Do not execute as part of this documentation update.** Keep console access and preserve current dedicated-table configuration before later recovery work. Do not flush the global ruleset, enable the default nftables service blindly, or remove Docker/Tailscale-managed chains.
 
 ## Hermes

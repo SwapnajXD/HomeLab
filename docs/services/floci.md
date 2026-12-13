@@ -2,6 +2,8 @@
 
 Floci is a Docker-based AWS emulator, separate from k3s. Compose location `/home/ops/apps/floci/compose.yml`; persistent bind `/home/ops/apps/floci/data:/app/data`. A Docker socket mount is present in the recorded configuration. Access to that socket grants substantial Docker daemon/host control; a read-only socket bind does not make Docker API operations read-only. Exact socket mapping options and the full live Compose file remain unexported.
 
+Floci is a shared on-demand experimentation tool. The independent AWS Infrastructure Automation Platform temporarily created emulated resources inside it; its VPC/IAM/compute/ASG/ALB, state buckets and functional acceptance below are project records, not permanent HomeLab services. Kubernetes teardown is pending and does not establish removal of any AWS emulator resources. Preserve Docker/data/configuration and review each project lifecycle separately. See [temporary environments](../project-validation.md).
+
 ## Port conflict and access
 
 Floci previously published `80:80`, conflicting with k3s Traefik. The Compose file was backed up (backup filename unrecorded) and changed to `8081:80`. API `4566` stayed unchanged: `http://hermes:4566`. Additional reported published ranges are 6379–6399, 7001–7099 and 9200–9299. The older Hermes snapshot lists only the first two ranges; exact current mappings and purposes require live inspection and must not be guessed.

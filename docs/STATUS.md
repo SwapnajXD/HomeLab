@@ -1,6 +1,14 @@
-# Platform status and evidence register
+# HomeLab lifecycle status and historical project evidence
 
-Documentation updated December 13, 2026. The Kubernetes GitOps & Deployment Platform is functionally complete within its agreed scope. This statement refers to historical project acceptance, not a new live test. DeployLab Kubernetes dev/prod integration is accepted; AWS platform Floci functional recovery is accepted with limitations; real AWS runtime deployment/acceptance remains separate and incomplete.
+HomeLab provides permanent learning, experimentation and testing infrastructure. Independent project acceptance is preserved below: the Kubernetes GitOps Platform and DeployLab integration were accepted within scope; AWS platform Floci recovery was accepted with limitations. These are historical project outcomes, not permanent HomeLab services or a new live test. Real AWS runtime acceptance remains separate and incomplete.
+
+## Permanent infrastructure and pending cleanup
+
+HomeLab is permanent infrastructure for learning, experimentation and testing. Apollo/VMs, shared networking, k3s/Docker experimentation capacity, on-demand Floci and central host/Docker observability are infrastructure. The Kubernetes GitOps Platform, DeployLab and AWS Infrastructure Automation Platform are independent temporary validation environments, not permanent HomeLab services.
+
+**Kubernetes project teardown: pending, not completed.** This correction performs no resource removal or live reinspection. The last accepted deployment remains historical evidence; it does not prove current runtime state. Project workloads/NodePorts/Argo/pod telemetry and emulated AWS stacks are excluded from permanent diagrams and inventories; installed host configuration and dependencies remain documented for maintenance until later reviewed cleanup. See [temporary project inventory, topology and lifecycle](project-validation.md).
+
+The source review, acceptance results, access failures and documentation validation recorded below belong to the preceding documentation update. This focused architecture correction does not repeat those audits, builds or infrastructure checks. Project completion is independent of teardown completion.
 
 ## Evidence classification
 
@@ -64,10 +72,10 @@ Single physical host; single k3s node; no node-level HA or zero-downtime guarant
 
 The inherited Apollo power/storage concerns, Proxmox exporter credential issue, Athena disk incident and retired Hestia services remain preserved. See [configuration gaps](configuration-exports.md), [security](security.md), [recovery](disaster-recovery.md), and [roadmap](roadmap.md).
 
-## Documentation validation
+## Previous documentation validation
 
 Local links/code fences across 30 current Markdown files and all six embedded/standalone diagram pairs passed with zero errors; `git diff --check` passed. Mermaid text parity was checked; no rendering check was run. No comprehensive suite, application tests/builds/scans or live recovery procedure was run.
 
-## Documentation work boundary
+## Previous documentation work boundary
 
 Only Markdown and Mermaid documentation was changed. No infrastructure, application/config manifests, host firewall, VM, service, credential, workload, Docker volume or Terraform state was modified. Recovery and refresh commands are documented only. Existing untracked `docs/history/post-fix-verification.md` and `portfolio-export/` were present at task start and were not modified. Initial authoring made no commit or push; the user subsequently authorized final diff review and a local commit on a separate documentation branch. Pushing remains manual through the protected-main pull-request process. Final review found no exposed credentials or unrelated changes in the intended files; Floci's documented dummy values are the only credential assignments. Validation was not repeated. See [completion report](completion-report.md) for the changed-file inventory and commit message.

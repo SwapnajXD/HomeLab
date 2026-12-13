@@ -4,6 +4,18 @@ This is the central inventory of configuration introduced, modified or relevant 
 
 Abbreviations: **A** = recorded host/project acceptance; **S** = local source/sanitized snapshot inspected; **U** = exact live contents unexported/unverified. Root paths and credential locations are operational references, not permission to expose their contents.
 
+## Lifecycle classification
+
+This is a maintenance inventory of recorded files and installed dependencies, not a permanent-service inventory. See [project ownership and pending teardown](project-validation.md). Kubernetes project teardown is **pending**; no file, unit, token or firewall was removed here.
+
+| Lifecycle | Configuration scope |
+|---|---|
+| Permanent shared infrastructure | Apollo VM/network/backup records; Hermes k3s/SQLite, Netplan, Docker/Floci runtime, native Alloy host/Docker collection; Athena Compose services, volumes, existing exporters/Loki/Grafana/InstanceDown |
+| Temporary project resources | GitOps chart/values/Application/AppProject/RBAC manifests; application endpoints/policies; observer kubeconfig/script/renewal units; application/Argo/pod telemetry fragments, project rules/dashboard |
+| Installed host changes requiring a retention decision | NodePort guard and k3s drop-in; Alloy project env/drop-ins and combined config; Athena receiver/publish/guard/Docker dependency and related backups. Preserve safe service startup, networking and unrelated telemetry while separately reviewing retention/removal |
+
+Ownership, permissions, verification and backup details below remain useful even for temporary resources. A filesystem or systemd dependency persists until an actual separately authorized change; project completion and diagram reclassification do not remove it. AWS emulator project state/stack resources remain independently owned, not permanent HomeLab services.
+
 ## Hermes
 
 | Configuration file / unit | Purpose / manager | Ownership / mode | Backup / recovery source | Reload/restart and dependencies | Evidence |

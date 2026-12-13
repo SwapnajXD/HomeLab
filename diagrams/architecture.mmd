@@ -1,44 +1,26 @@
-flowchart LR
-  Artemis["Artemis<br/>Arch Linux / fish<br/>admin workstation"]
-  GitHub["GitHub<br/>app + config + infra repositories"]
-  Apollo["Apollo<br/>Proxmox VE"]
-  Backups[("Storage disk<br/>local VM backups")]
-  subgraph Hermes["Hermes VM 101 · 10.10.10.11 · 100.91.200.31"]
-    K3s["Single-node k3s"]
-    Argo["Argo CD"]
-    Traefik["Traefik ingress"]
-    Dev["gitops-dev<br/>GitOps app + DeployLab"]
-    Prod["gitops-prod<br/>GitOps app + DeployLab"]
-    Guard["nftables NodePort guard<br/>tailscale0 allow / other local ingress drop"]
-    AlloyH["Native Alloy<br/>metrics + pod logs"]
-    Floci["Docker Floci<br/>API 4566 · ALB 8081"]
-    K3s --> Argo
-    K3s --> Traefik
-    K3s --> Dev
-    K3s --> Prod
-    Guard -->|application traffic| Dev
-    Guard -->|application traffic| Prod
-  end
-  subgraph Athena["Athena VM 102 · 10.10.10.10 · 100.93.224.83"]
-    PGuard["Prometheus nftables guard"]
-    Prom["Prometheus"]
-    Graf["Grafana :3001"]
-    Loki["Loki"]
-    Prom --> Graf
-    Loki --> Graf
-    PGuard -.->|filters| Prom
-  end
-  Apollo --> Hermes
-  Apollo --> Athena
-  Apollo -->|backup management| Backups
-  Hermes -.->|VM backup| Backups
-  Athena -.->|VM backup| Backups
-  Artemis -->|"Administrative traffic: Tailscale / SSH / API"| Hermes
-  Artemis -->|"Tailscale browser access"| Graf
-  GitHub -->|"GitOps reconciliation: read-only repo access"| Argo
-  AlloyH -->|"Metrics: LAN remote-write :9090"| Prom
-  AlloyH -->|"Logs: Loki push :3100"| Loki
-  Traefik --> Dev
-  Traefik --> Prod
-  Artemis -->|"Application traffic: Tailscale 30080–30083"| Guard
-  Artemis -->|"Emulator traffic: API 4566 / ALB 8081"| Floci
+flowchart TB
+    Artemis["Artemis<br/>Administrative workstation"] -->|SSH / Tailscale| Apollo
+    Artemis -->|SSH / Kubernetes API over Tailscale| Hermes
+    Artemis -->|Tailscale Grafana access| Grafana
+    subgraph Apollo["Apollo · Proxmox VE · one physical failure domain"]
+      Bridge["Private bridge / routing<br/>10.10.10.1/24"]
+      Backups[("Separate local disk<br/>VM backups · not off-host")]
+      subgraph Hermes["Hermes VM101 · shared experimentation server"]
+        K3s["Single-node k3s / SQLite<br/>Traefik and cluster components"]
+        Floci["On-demand Docker Floci<br/>shared emulator API :4566"]
+        HAgents["Native Alloy / existing exporters<br/>host and Docker telemetry"]
+      end
+      subgraph Athena["Athena VM102 · central observability"]
+        Prometheus["Prometheus / existing exporters"]
+        Grafana["Grafana :3001"]
+        Loki["Loki / Docker Alloy"]
+      end
+      Bridge --- Hermes
+      Bridge --- Athena
+      Hermes -.->|VM backup| Backups
+      Athena -.->|VM backup| Backups
+    end
+    HAgents -->|host / Docker metrics| Prometheus
+    HAgents -->|host Docker logs| Loki
+    Prometheus --> Grafana
+    Loki --> Grafana

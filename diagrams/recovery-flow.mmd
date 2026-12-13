@@ -2,7 +2,7 @@ flowchart TB
     Plan["Planned and untested recovery"] --> Select["Select current QEMU backup<br/>exclude LXC101"]
     Select --> Isolate["Restore unused VM ID<br/>isolated network and identities"]
     Isolate --> DB["Validate SQLite + token + server configuration"]
-    DB --> Cluster["Verify k3s, Argo and workloads"]
-    Cluster --> Telemetry["Verify metrics, logs and firewalls"]
+    DB --> Cluster["Verify shared k3s and intended retained resources<br/>project restoration is conditional"]
+    Cluster --> Telemetry["Verify shared host/Docker telemetry and firewalls"]
     Telemetry --> Cutover["Fence original; reconnect only after validation"]
     Limits["Local Apollo backups only<br/>no independent integrity or full restore verification"] -.-> Select

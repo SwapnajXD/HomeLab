@@ -1,5 +1,13 @@
 # Documentation changelog
 
+## 2026-12-13 — Separate permanent infrastructure from temporary projects
+
+- Corrected HomeLab's purpose to permanent infrastructure for learning, experimentation and testing; classified Kubernetes GitOps, DeployLab and AWS automation as independent temporary validation projects.
+- Removed project workloads/endpoints from permanent architecture and service inventories; preserved the project-era diagram, access inventory and acceptance/operational evidence separately.
+- Marked Kubernetes project teardown pending, with a documentation-only ownership/dependency checklist; no cleanup is claimed.
+- Synchronized affected permanent Mermaid diagrams and the separate project validation diagram; scoped configuration/runbook/host references to shared infrastructure or installed project attachments.
+- Preserved unrelated history/configuration and existing untracked files. No infrastructure changes, comprehensive audits or builds; only focused documentation review/checks and a local commit, with no push.
+
 ## 2026-12-13 — GitOps, DeployLab and AWS emulation integration
 
 - Updated existing overview, inventory, architecture/network, Kubernetes, observability, operations and recovery guides to reflect accepted platform work.

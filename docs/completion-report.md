@@ -1,6 +1,6 @@
 # Documentation completion report
 
-Completed December 13, 2026. This report covers the documentation-only HomeLab update.
+Historical report for the original documentation update, completed December 13, 2026. The subsequent [architecture/lifecycle correction](project-validation.md) classifies independent project deployments as temporary and records Kubernetes teardown as pending. The original file counts and acceptance evidence below describe that preceding update, not permanent service requirements or completed cleanup.
 
 ## Files created
 
