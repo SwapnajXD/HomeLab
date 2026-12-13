@@ -1,37 +1,22 @@
 # Roadmap
 
-Prioritize a dependable, explainable platform over adding tools. Completed items below have dated evidence in the repository or operator-supplied host output; they are not claims of production readiness.
+## Accepted platform scope
 
-## Current baseline
+Apollo hosts Hermes and Athena. Hermes runs k3s/Argo CD with the GitOps demo and DeployLab in development/production; Athena provides central metrics/logs/dashboards. CI publishes immutable images, trusted promotion PRs feed Argo CD, and a controlled development rollback was demonstrated. Kubernetes application/Argo metrics and structured pod logs are integrated. Four application NodePorts have configured persistent guards and confirmed Tailscale browser access. See [acceptance evidence and limits](STATUS.md).
 
-- Apollo runs Proxmox VE and hosts Athena and Hermes on a private bridge.
-- Athena provides Prometheus, Grafana and Loki; its disk exhaustion incident was repaired by extending the guest root LV to 30 GiB.
-- Hermes runs a single-node K3s lab and on-demand Floci. Hermes host/Docker metrics and Docker logs have reached Athena.
-- Sanitized host and service configuration snapshots exist, but the repository is not a full automated rebuild system.
-- Local post-repair VM backups exist and passed compressed-stream integrity checks. No off-host copy or restore test is established.
+## Open reliability and operational work
 
-## Priority 1 — Protect and operate the platform
+- Establish protected off-host backups and independently verify archive integrity.
+- Perform isolated VM/SQLite recovery and measure recovery behavior; no RPO/RTO guarantee yet.
+- Address Apollo unclean-shutdown and SATA disk/cable concerns; keep incident baselines.
+- Verify guest-agent runtime, actual retention and scheduler behavior; exported job is monthly, all guests, snapshot/zstd, no prune policy shown.
+- Test firewall and Alloy/token-renewal behavior after cold boot; investigate renewal privilege boundaries.
+- Test alert firing, delivery and recovery; external heartbeat/disk-space alert work remains separate.
+- Export remaining sanitized host configs, current Compose/rule mount map and datasource state; pin mutable telemetry image tags.
+- Verify post-deployment unauthorized LAN rejection with firewall counters.
 
-- [ ] Establish an independent off-host backup copy and verify checksums.
-- [ ] Resolve or mitigate Apollo's repeated unclean shutdowns; avoid relying on the SATA backup disk as the only copy.
-- [ ] Decide and document backup schedule, retention and guest-agent operation.
-- [ ] Add an external heartbeat and disk-space alert; test delivery and recovery.
-- [ ] Export Grafana dashboards/data sources and the remaining sanitized host configuration.
+## Deliberate deferred work
 
-## Priority 2 — Make the Kubernetes lab demonstrable
+kube-state-metrics and dependent replica/restart monitoring remain deferred with the [recorded decision](kubernetes.md#deferred-kube-state-metrics); do not repeat scans or reopen the gate during documentation maintenance. NetworkPolicy remains disabled pending an enforcement/connectivity decision. Multi-node HA needs another suitable node; replicas/PDBs on Hermes do not supply it. Persistent storage should be validated only for workloads that require it.
 
-- [ ] Document K3s namespaces, RBAC, secrets handling and resource policy.
-- [ ] Add Kubernetes/containerd metrics and workload log collection if in scope.
-- [ ] Deploy a real application (Olympus is a candidate), with ingress, probes, resource requests/limits and a measured rollback.
-- [ ] Validate persistent storage only for a workload that needs it.
-
-## Priority 3 — Reproducibility and delivery
-
-- [ ] Pin container image versions and test the sanitized telemetry stack in an isolated environment.
-- [ ] Add Ansible or another configuration-management tool for a clearly scoped repeatable host baseline.
-- [ ] Add CI/CD, Helm and GitOps incrementally, each with a tested failure/recovery path.
-- [ ] Consider real cloud only with cost limits, cleanup automation and a concrete learning objective.
-
-## Deliberate non-goals for now
-
-Multi-node Kubernetes, high availability and production traffic are not current claims. Terraform/Floci history demonstrates local AWS-compatible experimentation, not provisioning of this homelab or real AWS infrastructure. See [resume-safe claims](resume-claims.md) and [retired services](history/retired-services.md).
+The proposed [Olympus dashboard](olympus.md) and D2Bus remain separate future work; the first accepted platform applications are already deployed. The infra repository bootstraps Argo on existing k3s and does not provision the HomeLab/k3s. AWS platform source exists and Floci functional acceptance is recorded, but real AWS backend/IAM/compute/SSM/release/observability acceptance remains open. Strict emulator zero drift was not achieved.

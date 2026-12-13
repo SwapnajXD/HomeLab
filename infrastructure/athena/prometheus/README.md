@@ -5,3 +5,7 @@
 The current V2 [`prometheus.yml`](../../../docker/telemetry/prometheus/prometheus.yml) snapshot and a redacted Proxmox exporter example are under `docker/telemetry/prometheus/`. The older three-target configuration is archived at [the original telemetry snapshot](../../../archive/v1/docker-compose/telemetry/prometheus/prometheus.yml). Prometheus returned eight `up` series on 2026-12-06; see [observability](../../../docs/observability.md).
 
 After importing and reviewing the current files, validate with the deployed Prometheus version before updating the running stack.
+
+## Later GitOps integration
+
+The two local InstanceDown-only snapshots above predate the GitOps and DeployLab rule additions. Acceptance records native promtool validation, in-place mounted-file writes and SIGHUP reload, with 12 total healthy/inactive rules including InstanceDown. The authoritative platform expressions are in the configuration repository; the exact additional live bind path remains unexported. See [rules and operational details](../../../docs/observability.md#alert-rules).

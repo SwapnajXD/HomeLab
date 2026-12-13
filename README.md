@@ -1,73 +1,53 @@
-# Olympus HomeLab V2
+# Olympus HomeLab
 
-A single-host virtualization and platform-engineering lab built to practice Linux operations, observability, Kubernetes, incident response, and recovery.
+A Proxmox-based HomeLab for Linux operations, Kubernetes GitOps, observability and AWS-compatible infrastructure development. Apollo hosts Hermes and Athena in one physical failure domain; Artemis provides remote administration.
 
-## Architecture
-
-```text
-Artemis — management workstation (SSH, Git, kubectl)
-                         │ Tailscale
-Apollo — Proxmox VE host, storage, routing and VM networking
-                         │ private bridge: 10.10.10.0/24
-           ┌─────────────┴──────────────┐
-Athena — telemetry VM             Hermes — K3s VM
-Prometheus, Grafana, Loki          single-node K3s, Floci
-Alloy, exporters, Glances          Docker telemetry agents
-```
-
-| Host | Role | Recorded allocation/state |
+| System | Role | Recorded allocation |
 |---|---|---|
-| Apollo | Proxmox VE, VM storage, routing/NAT, backups | Ryzen 7 3700X, 16 GiB RAM; Proxmox VE 9.2.0, kernel `7.0.14-19-pve` (operator output, 2026-12-06) |
-| Athena (VM 102) | Metrics, dashboards and logs | Ubuntu 24.04.5; 2 vCPU, 2 GiB RAM, 32 GiB virtual disk; guest root LV expanded to 30 GiB |
-| Hermes (VM 101) | Kubernetes lab and on-demand Floci | Ubuntu 24.04.5; 4 vCPU, 6 GiB RAM, 32 GiB disk; single-node K3s `v1.36.4+k3s1` |
-| Artemis | Remote management | SSH, Git and `kubectl` over Tailscale |
+| Apollo | Proxmox virtualization, routing, VM lifecycle and local backups | Ryzen 7 3700X, 16 GiB RAM |
+| Hermes (VM 101) | Single-node k3s, Argo CD, GitOps demo, DeployLab, native Alloy, Docker Floci | Ubuntu 24.04.5, 4 vCPU, 6144 MB RAM, 32 GB disk |
+| Athena (VM 102) | Central Prometheus, Grafana and Loki with existing exporters/agents | Ubuntu 24.04.5, 2 vCPU, 2048 MB RAM, 32 GB disk |
+| Artemis | Administrative workstation | Arch Linux, fish; SSH, GitHub, development, Terraform validation, Tailscale browser access |
 
-## Engineering work
-
-- Separated the Proxmox host, observability services and Kubernetes experiments into distinct systems.
-- Built Prometheus metrics and Loki log paths for the hosts and Docker workloads; Hermes Docker logs are queried from Athena.
-- Recovered Athena after its root logical volume filled: expanded the guest filesystem online, then verified telemetry services and Prometheus targets.
-- Investigated repeated unclean Apollo shutdowns and recorded disk-health baselines rather than claiming a confirmed root cause.
-- Preserved sanitized configuration snapshots and operational evidence alongside historical records.
-
-## Current limitations
-
-- The lab is a single physical host; Apollo power reliability is unresolved, and the SATA backup disk has concerning SMART attributes.
-- Local post-repair VM 101/102 backups exist and passed `zstd -t`; there is no confirmed off-host copy or restore test.
-- K3s is a single-node learning cluster with no persistent application workload. Kubernetes/containerd workload logs are not yet collected.
-- Hermes host and Docker metrics/logs are collected; this does not imply Kubernetes-level telemetry.
-- Grafana dashboards/data sources are not exported. The Proxmox exporter credential is deliberately excluded from Git and requires rotation/provisioning outside the repository.
-- Terraform, Ansible, CI/CD, Helm and GitOps are future work; archived Terraform examples are not current provisioning.
-
-These are documented operator-supplied observations, not a continuous monitoring guarantee or independent certification.
+The Kubernetes GitOps & Deployment Platform is functionally complete within its accepted scope: protected promotion PRs, immutable images, Argo CD dev/prod deployment, controlled rollback, DeployLab integration, metrics, structured logs and four guarded direct NodePorts. Floci has functional emulator acceptance with remaining drift; real AWS runtime deployment remains separate and incomplete. These are dated acceptance records, not a live availability guarantee.
 
 ## Start here
 
-- [Architecture](docs/architecture.md)
+- [Architecture and Mermaid topology](docs/architecture.md)
 - [Infrastructure inventory](docs/infrastructure.md)
-- [Networking and access](docs/networking.md)
-- [Kubernetes lab](docs/kubernetes.md)
-- [Observability](docs/observability.md)
-- [Operations](docs/operations.md)
+- [Network, access URLs and centralized port inventory](docs/networking.md)
+- [Kubernetes, GitOps workflow and workloads](docs/kubernetes.md)
+- [Observability, alerts and dashboards](docs/observability.md)
+- [Native Alloy, observer authentication and renewal](docs/services/alloy.md)
+- [Floci and AWS platform integration](docs/services/floci.md)
+- [Security and firewall boundaries](docs/security.md)
+- [Configuration paths, permissions and dependencies](docs/configuration-exports.md)
+- [Operations and endpoint checks](docs/operations.md)
+- [Observability troubleshooting](docs/runbooks/observability-troubleshooting.md)
 - [Backup and recovery](docs/disaster-recovery.md)
-- [Roadmap](docs/roadmap.md)
-- [Resume-safe claims](docs/resume-claims.md)
-- [Incident records](docs/history/)
-- [Configuration snapshots and gaps](docs/configuration-exports.md)
+- [Acceptance status, evidence and discrepancies](docs/STATUS.md)
+- [Documentation changelog](docs/CHANGELOG.md), [roadmap](docs/roadmap.md), [incident history](docs/history/), [resume claims](docs/resume-claims.md)
 - [Contribution and validation](CONTRIBUTING.md)
+
+## Operational limits
+
+One physical host and one Kubernetes node provide no node-level HA. NetworkPolicy is disabled. There is no zero-downtime guarantee, off-host backup, independently verified backup integrity or full VM restore test. Firewall/Alloy cold boot and alert firing/notification delivery remain untested; kube-state-metrics is deferred. Apollo power/storage reliability concerns remain in the incident history. Configured controls are not security certification.
 
 ## Repository layout
 
 ```text
-docs/                  Current guides and dated evidence
-diagrams/              Current architecture and flow diagrams
-infrastructure/        Sanitized host configuration snapshots
-docker/telemetry/      Sanitized Athena telemetry configuration
-kubernetes/            Workload configuration workspace (no active app yet)
-scripts/               Local validation and operational helpers
-archive/               Retired V1 material; not deployable
+docs/                  Current guides, runbooks, status and dated history
+diagrams/              Mermaid sources mirrored in the current guides
+infrastructure/        Host guides and sanitized historical config snapshots
+docker/telemetry/      Sanitized Athena snapshots; review dates before reuse
+kubernetes/            Pointer to authoritative external GitOps configuration
+terraform/             Pointer to the separate AWS automation platform
+scripts/               Existing local validation and operational helpers
+archive/               Retired V1 material; not a current deployment source
 ```
 
-Historical material is retained to show decisions and lessons. It is labeled as historical and must not be replayed as current configuration. See [retired services](docs/history/retired-services.md) and [archive guidance](archive/v1/README.md).
+Actual workload desired state belongs in `SwapnajXD/gitops-platform-config`, application code/CI in `SwapnajXD/gitops-platform-app` and `SwapnajXD/DeployLab`, Argo bootstrap in `SwapnajXD/gitops-platform-infra`, and AWS automation in the sibling `aws-iac-platform` project. This repository documents their HomeLab integration without duplicating deployable sources.
+
+Historical material, including Hestia and removed Athena VM100, is retained. See [retired services](docs/history/retired-services.md) and [archive guidance](archive/v1/README.md). Existing unrelated service documentation is preserved.
 
 Licensed under the [MIT License](LICENSE).

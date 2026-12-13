@@ -1,78 +1,100 @@
-# Observability
+# Centralized observability
 
-Athena VM 102 runs the telemetry stack. Hermes host and Docker metrics/logs feed it over the private VM bridge and Tailscale paths as configured. The observations below are dated operator output, not a live status guarantee.
+Athena VM 102 provides the existing Prometheus, Grafana and Loki infrastructure. Native Hermes Alloy adds application/Argo metrics and Kubernetes pod logs while preserving host/Docker collection. Source-controlled integration lives in `SwapnajXD/gitops-platform-config/observability/`. Acceptance observations are historical, not live verification in this documentation task.
 
-## Components and data paths
+## Existing Athena services
 
-| Component | Role | Current evidence |
-|---|---|---|
-| Prometheus | Scrapes Athena, Apollo, Hermes and external probe metrics | Query on 2026-12-06 returned eight `up` series, all value `1` |
-| Grafana | Metrics and log UI | Container recovered after the disk repair; dashboards/data sources have not been independently checked/exported |
-| Loki 3.0.0 | Log store | `/ready` returned HTTP 200; configured retention is 168 hours with compactor retention enabled |
-| Alloy on Athena | Collects Athena Docker logs | Compose service; persistent application data not required for the reported log source |
-| Alloy on Hermes | Collects Hermes Docker logs | Host systemd service with persistent state `/var/lib/alloy/data`; service active after bridge endpoint change |
-| Node Exporter / cAdvisor | Host and Docker metrics | Athena and Hermes targets were up in the reported Prometheus query |
-| Proxmox Exporter | Apollo metrics | Scrape target reported up; real credential is intentionally excluded and must be rotated/provisioned out of band |
-| Glances | Host diagnostics | Athena service; Docker host networking |
+The inspected local Compose snapshot corresponds to `/home/ops/homelab/docker-compose/telemetry/docker-compose.yml`. All service and container names match: `prometheus`, `grafana`, `loki`, `alloy`, `node-exporter`, `cadvisor`, `proxmox-exporter`, `glances`. This preserves existing exporters and Docker logging. Loki image is `grafana/loki:3.0.0`; Prometheus was `prom/prometheus:latest`, and most other tags are mutable. See the [snapshot caveat](../docker/telemetry/README.md): the December 6 file predates remote-write changes and new rule mounts; it is not a current deployable export.
 
-The eight sampled Prometheus jobs were `cadvisor`, `hermes`, `hermes-cadvisor`, `node`, `probes`, `prometheus`, `proxmox`. The `up` query returned 1 for each. This is one sample, not proof of continuous availability.
+Existing data volumes: `telemetry_prometheus_data`, `telemetry_grafana_data`, `telemetry_loki_data`; the local snapshot also declares persistent Alloy data. Preserve project identity `telemetry`, volume names/data and existing targets. Prometheus retention is 15 days/7 GB (block retention excludes WAL/head usage). Loki retains its configured 168-hour window and compaction; no Loki retention change was made for this integration. Docker JSON logs have 10 MiB × 3 rotation in the snapshot.
 
-Hermes Alloy pushes to Athena's private bridge endpoint `http://10.10.10.10:3100/loki/api/v1/push`. Hermes's systemd unit has `Restart=always` and an ordering drop-in after `tailscaled.service`. A query for `{host="hermes"}` returned 60 lines within the five-minute query window after the endpoint change. An older replayed Codexa line was rejected because it exceeded Loki's configured age window; it is separate from the 575 entries dropped during Athena's disk outage.
+Network `telemetry_telemetry-net`: observed subnet `172.18.0.0/16`, bridge `br-750e7271fbc0` (can change on recreation). Grafana access `http://100.93.224.83:3001`; Prometheus datasource `http://prometheus:9090`; Loki stays on existing infrastructure.
 
-Hermes's Docker log pipeline does not collect K3s/containerd pod logs or the host journal. The K3s API and its metrics are separate gaps; host-level Node Exporter and cAdvisor do not establish Kubernetes-level observability.
-
-## Data-flow diagrams
-
-### Metrics
+## Metrics paths
 
 ```mermaid
 flowchart LR
-    Sources["Apollo / Athena / Hermes exporters"] --> Prom["Prometheus on Athena<br/>8 up series observed Dec 6"]
-    Prom --> Grafana["Grafana on Athena"]
+    Exporters["Apollo / Athena / Hermes exporters"] --> Prom["Athena Prometheus"]
+    Services["GitOps app + Argo CD Services<br/>ClusterIP and port"] --> Alloy["Native Hermes Alloy"]
+    Pods["DeployLab individual pod IPs :3000"] --> Alloy
+    Alloy -->|LAN remote-write :9090| Prom
+    Prom --> Grafana["Existing Grafana"]
 ```
 
-### Logs
+The demo and Argo metric discovery originally built `.svc` DNS addresses. Native host Alloy could not resolve cluster-internal DNS, so config commit `e8e45ebe5245d714d13533da40ba9ca5d066953c` changed scrape addresses to discovered `__meta_kubernetes_service_cluster_ip` and service port. It supports IPv4/IPv6 formatting, rejects headless/invalid addresses, and preserves the intended original instance label. Native validation and live reload succeeded; all affected targets subsequently reported `up=1`.
+
+DeployLab uses pod discovery in `gitops-dev`/`gitops-prod`, requiring the named `http` container port 3000, constructing IPv4/IPv6 pod-IP scrape addresses. Job `deploylab_pods`, path `/metrics`, interval 30s; labels include namespace, pod, environment, `service=deploylab`, `cluster=hermes`, instance. Each production replica is observed independently. Demo series use `service=gitops-platform-app` and service scrapes, not per-pod visibility.
+
+DeployLab metrics: `http_requests_total`, `http_request_duration_seconds_bucket`, `_sum`, `_count`, `http_request_errors_total`, standard process metrics including resident memory. HTTP labels method/route/status use bounded routes; health, readiness and metrics scrapes are excluded from normal request series. Demonstration dev observations: ~0.109 req/s, p95 ~4.75 ms, RSS ~37.76 MiB. These are not benchmarks.
+
+## Prometheus remote-write receiver
+
+Receiver flag `--web.enable-remote-write-receiver`; URL `http://10.10.10.10:9090/api/v1/write`. Host publishing changed from broader `9090:9090` to `10.10.10.10:9090:9090`. Prometheus was recreated with its existing image and persistent volume; no image pull or volume replacement. Existing targets/data were retained, readiness and Grafana internal access worked, Hermes LAN receiver connectivity worked, and Artemis tailnet access to Athena 9090 was refused. The [dedicated forward firewall](security.md) adds the Hermes source restriction; binding alone is not that restriction.
+
+One HTTP 400 out-of-order rejection affected approximately 677 samples. No recurrence was seen in the later window; root cause was not conclusively established.
+
+## Logs
 
 ```mermaid
 flowchart LR
-    AthenaDocker["Athena Docker logs"] --> AlloyAthena["Alloy on Athena"]
-    HermesDocker["Hermes Docker logs"] --> AlloyHermes["Alloy on Hermes<br/>persistent state"]
-    AlloyAthena --> Loki["Loki on Athena<br/>168h retention"]
-    AlloyHermes -->|Private bridge; recent logs queried| Loki
+    AD["Athena Docker logs"] --> AA["Athena Docker Alloy"]
+    HD["Hermes Docker logs"] --> HA["Native Hermes Alloy"]
+    KP["Kubernetes application pod logs"] -->|observer API access| HA
+    AA --> Loki["Athena Loki"]
+    HA -->|LAN :3100| Loki
     Loki --> Grafana["Grafana Explore"]
-    K3s["K3s/containerd logs"] -.->|Not collected| Loki
 ```
 
-### Alert path
+Alloy `loki.source.kubernetes.gitops_pods` sends workload logs to existing Loki. Relevant labels namespace/pod/container/host/level/service_name/instance identify streams. Log-label fix was merged through config PR #6. DeployLab JSON records contain timestamp, level, event, requestId, method, route, status, durationMs, hostname, version, gitSha. Fresh logs and JSON parsing were confirmed for both production replicas.
+
+```logql
+{namespace="gitops-dev", pod=~"deploylab-dev-.*"} | json
+```
+
+```logql
+{namespace="gitops-prod", pod=~"deploylab-prod-.*"} | json
+```
+
+Some Grafana/Loki records classified DEBUG despite application JSON level info. Some error-classified entries were not investigated. Earlier cAdvisor records received Loki HTTP 400 because timestamps were too old. Do not claim all logs were error-free or complete historical replay.
+
+## Alert rules
 
 ```mermaid
-flowchart TB
-    Prom["Prometheus"] --> Rule["InstanceDown rule"]
-    Prom --> Grafana["Grafana"]
-    Grafana -.-> Notify["Notification delivery not verified"]
-    Disk["Disk alert / external heartbeat pending"] -.-> Notify
+flowchart LR
+    Source["GitOps source-controlled rules"] -->|operator transfer / native validation| Rules["Athena Prometheus evaluation"]
+    Rules --> Grafana["Existing Grafana"]
+    Rules -.-> Notify["Alert firing / notification delivery untested"]
 ```
 
-## Configuration and retention
+GitOps rules source `observability/prometheus/gitops-alerts.yml`; existing `InstanceDown` is retained. Rules were transferred and mounted into existing Prometheus. The existing mounted file was written in place using sudo tee to preserve inode, validated with native promtool, and Prometheus reloaded using SIGHUP. Other monitoring containers were not recreated. Exact live GitOps bind source/destination is not exported: discover it before writing; do not assume it matches the source filename.
 
-Sanitized authored configuration is under [`docker/telemetry/`](../docker/telemetry/README.md). The operator supplied the compose and service configs; the repository snapshot includes post-incident bounded storage settings. On 2026-12-06 Athena's Prometheus data volume measured 3.72 GB before its root filesystem was expanded to 30 GiB.
+| Alert | Expression behavior / duration |
+|---|---|
+| InstanceDown | `up == 0`, 1m; existing infrastructure rule |
+| GitOpsApplicationMetricsUnavailable | failed or absent dev/prod `gitops_services` app target, 2m |
+| GitOpsApplicationHigh5xxRate | namespace 5xx rate / total rate with denominator clamp 0.001 > 0.05, 10m |
+| GitOpsApplicationHighP95Latency | histogram p95 > 1 second, 10m |
+| ArgoCDApplicationUnhealthy | `argocd_app_info` demo app health not Healthy, 5m |
+| ArgoCDApplicationOutOfSync | `argocd_app_info` demo app sync not Synced, 10m |
+| DeployLabDevMetricsUnavailable | failed or absent `deploylab_pods` dev target, 2m |
+| DeployLabDevHigh5xxRate | dev aggregate 5xx/total > 0.05 AND traffic rate > 0, 10m |
+| DeployLabDevHighP95Latency | dev aggregate histogram p95 > 1s AND traffic rate > 0, 10m |
+| DeployLabProdMetricsUnavailable | failed or absent `deploylab_pods` prod target, 2m |
+| DeployLabProdHigh5xxRate | prod aggregate 5xx/total > 0.05 AND traffic rate > 0, 10m |
+| DeployLabProdHighP95Latency | prod aggregate histogram p95 > 1s AND traffic rate > 0, 10m |
 
-- Prometheus: 15-day time retention and a 7 GiB TSDB block-size cap in the repository Compose config. The cap does not include WAL/head usage. The operator later deployed the config update; validate live arguments before treating these settings as a current host guarantee.
-- Loki: 168-hour retention, old-sample rejection at 168 hours, compaction every 10 minutes and `retention_enabled: true` in the repository config.
-- Docker logs: Compose services specify `json-file` rotation of 10 MiB per file and three files.
-- Alloy Hermes: systemd storage path `/var/lib/alloy/data` is persistent. Athena's Compose draft includes a persistent Alloy volume.
-- Grafana: database persists in its Docker volume; dashboards and data sources have not been exported to Git.
+DeployLab expressions filter `job="deploylab_pods",service="deploylab",namespace="gitops-dev|gitops-prod"` with each environment selected separately; rate windows are `[5m]`, histogram grouped by namespace/le. The exact source expressions are preserved in the configuration repository. Argo alerts currently select `gitops-platform-(dev|prod)` and should not be assumed to cover DeployLab Applications by name.
 
-The Compose config passed the repository's documented validation previously, but current CI/local validation should be rerun after edits. Syntax validation is not a deployment or data-integrity test. Most image tags use `latest`, so deployments are not fully pinned/reproducible.
+Final acceptance: 14 targets, all up; 12 rules, all healthy and inactive. These are observations, not fixed future counts. Alert firing/delivery/notification routing were not tested end-to-end; old Telegram history is not proof for these alerts.
 
-## Alerting and known gaps
+## Grafana dashboard
 
-The repository includes a Prometheus `InstanceDown` rule. Current firing, notification delivery, disk-space alerting and an external heartbeat have not been demonstrated. Historical Telegram configuration/success is not evidence of a current implementation. Keep the Proxmox exporter credential out of Git and rotate it because it was exposed in diagnostic output.
+One source dashboard file `observability/grafana/gitops-platform.json` includes demo and separate DeployLab dev/prod sections. Demo panels: availability, request rate, 5xx ratio, p95 latency, Argo sync/health information. DeployLab sections: per-pod availability, request rate, 5xx percentage, p95 latency, process RSS. Filters distinguish environment/namespace, per-pod identity and service.
 
-Follow-up priorities:
+5xx ratios use `percentunit` with bounds 0–1 (PR #22). DeployLab idle error queries use `5xx_rate or 0 * total_rate`, divided by `clamp_min(total_rate, 1e-10)` (PR #23), avoiding misleading idle NaN when request series exist. No-traffic latency gaps are expected. Dev observability PR #21 and prod PR #26 extended this existing dashboard.
 
-1. Add and verify an external heartbeat and Athena filesystem-space alert.
-2. Export Grafana dashboards and datasource provisioning without secrets.
-3. Add Kubernetes/containerd log and Kubernetes metric collection if required by the lab goals.
-4. Pin image versions and verify effective running retention arguments.
-5. Test alert firing, delivery and recovery, recording evidence.
+Import procedure: obtain the reviewed JSON at the desired config revision, open existing Grafana Dashboards → New/Import, prepare the JSON with `${PROMETHEUS_DS_UID}` bound to the actual existing Prometheus datasource UID (not supplied here), upload/paste it, confirm panel datasource mapping, then save and verify environment panels against Prometheus. Preserve other dashboards and datasource settings. Source changes do not auto-import. Dev import/query correction was verified; sibling project status Step 10.8 and observability README explicitly record production import and save. That is acceptance evidence, not a new UI inspection.
+
+## Deferred and operational limits
+
+kube-state-metrics and dependent restart/replica panels/alerts are deliberately deferred; see [decision](kubernetes.md#deferred-kube-state-metrics). Existing application, Argo, host and log signals remain usable. Cold boot, complete recovery, sustained performance, alert notifications and hardening remain unverified. See [Alloy authentication](services/alloy.md), [operations](runbooks/observability-troubleshooting.md), and [backups](disaster-recovery.md).

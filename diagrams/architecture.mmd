@@ -1,24 +1,44 @@
-flowchart TB
-    Artemis["Artemis — SSH / Git / kubectl"] --> Tailnet["Tailscale management"]
-    subgraph Apollo["Apollo — Proxmox VE / 16 GiB RAM"]
-      Bridge["vmbr0 — 10.10.10.1/24"]
-      Storage["Local VM and backup storage"]
-      subgraph Athena["Athena VM 102 — 2 vCPU / 2 GiB / 32 GiB disk"]
-        Metrics["Prometheus / Grafana / Loki"]
-        Agents["Alloy / Node Exporter / cAdvisor / exporters"]
-      end
-      subgraph Hermes["Hermes VM 101 — 4 vCPU / 6 GiB / 32 GiB disk"]
-        K3s["Single-node K3s — no persistent app workload"]
-        Floci["Floci — on-demand Docker Compose"]
-        HAgents["Alloy / Node Exporter / cAdvisor"]
-      end
-      Storage --> Athena
-      Storage --> Hermes
-      Bridge --> Athena
-      Bridge --> Hermes
-    end
-    HAgents -->|Host and Docker telemetry| Metrics
-    K3s -.->|Kubernetes metrics and containerd logs not collected| Metrics
-    Tailnet --> Apollo
-    Tailnet --> Athena
-    Tailnet --> Hermes
+flowchart LR
+  Artemis["Artemis<br/>Arch Linux / fish<br/>admin workstation"]
+  GitHub["GitHub<br/>app + config + infra repositories"]
+  Apollo["Apollo<br/>Proxmox VE"]
+  Backups[("Storage disk<br/>local VM backups")]
+  subgraph Hermes["Hermes VM 101 · 10.10.10.11 · 100.91.200.31"]
+    K3s["Single-node k3s"]
+    Argo["Argo CD"]
+    Traefik["Traefik ingress"]
+    Dev["gitops-dev<br/>GitOps app + DeployLab"]
+    Prod["gitops-prod<br/>GitOps app + DeployLab"]
+    Guard["nftables NodePort guard<br/>tailscale0 allow / other local ingress drop"]
+    AlloyH["Native Alloy<br/>metrics + pod logs"]
+    Floci["Docker Floci<br/>API 4566 · ALB 8081"]
+    K3s --> Argo
+    K3s --> Traefik
+    K3s --> Dev
+    K3s --> Prod
+    Guard -->|application traffic| Dev
+    Guard -->|application traffic| Prod
+  end
+  subgraph Athena["Athena VM 102 · 10.10.10.10 · 100.93.224.83"]
+    PGuard["Prometheus nftables guard"]
+    Prom["Prometheus"]
+    Graf["Grafana :3001"]
+    Loki["Loki"]
+    Prom --> Graf
+    Loki --> Graf
+    PGuard -.->|filters| Prom
+  end
+  Apollo --> Hermes
+  Apollo --> Athena
+  Apollo -->|backup management| Backups
+  Hermes -.->|VM backup| Backups
+  Athena -.->|VM backup| Backups
+  Artemis -->|"Administrative traffic: Tailscale / SSH / API"| Hermes
+  Artemis -->|"Tailscale browser access"| Graf
+  GitHub -->|"GitOps reconciliation: read-only repo access"| Argo
+  AlloyH -->|"Metrics: LAN remote-write :9090"| Prom
+  AlloyH -->|"Logs: Loki push :3100"| Loki
+  Traefik --> Dev
+  Traefik --> Prod
+  Artemis -->|"Application traffic: Tailscale 30080–30083"| Guard
+  Artemis -->|"Emulator traffic: API 4566 / ALB 8081"| Floci

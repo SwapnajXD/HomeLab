@@ -1,7 +1,7 @@
 flowchart LR
-    AthenaDocker["Athena Docker logs"] --> AlloyAthena["Alloy on Athena"]
-    HermesDocker["Hermes Docker logs"] --> AlloyHermes["Alloy on Hermes<br/>persistent state"]
-    AlloyAthena --> Loki["Loki on Athena<br/>168h retention"]
-    AlloyHermes -->|Private bridge; recent logs queried| Loki
+    AD["Athena Docker logs"] --> AA["Athena Docker Alloy"]
+    HD["Hermes Docker logs"] --> HA["Native Hermes Alloy"]
+    KP["Kubernetes application pod logs"] -->|observer API access| HA
+    AA --> Loki["Athena Loki"]
+    HA -->|LAN :3100| Loki
     Loki --> Grafana["Grafana Explore"]
-    K3s["K3s/containerd logs"] -.->|Not collected| Loki

@@ -1,34 +1,41 @@
 # Infrastructure inventory
 
-This inventory combines dated host output and operator-supplied history. It is a snapshot, not continuous monitoring.
+Snapshot values below combine checked-in sanitized records, sibling-project source configuration, and dated acceptance records. They are not live inventory or continuous monitoring. See host-specific pages for ownership and details.
 
-| System | Role | Recorded specification/state |
-|---|---|---|
-| Apollo | Physical Proxmox VE host | Ryzen 7 3700X, 16 GiB RAM, ~238.5 GB NVMe and ~232.9 GB SATA storage; Proxmox VE 9.2.0, `pve-manager` 9.2.20, kernel `7.0.14-19-pve` (2026-12-06 output) |
-| Athena, VM 102 | Observability | Ubuntu 24.04.5; 2 vCPU, 2 GiB RAM, 32 GiB virtual disk; root logical volume expanded to 30 GiB after full-disk incident |
-| Hermes, VM 101 | Kubernetes lab and on-demand Floci | Ubuntu 24.04.5; 4 vCPU, 6 GiB RAM, 32 GiB disk; K3s `v1.36.4+k3s1`, single node |
-| Artemis | Management workstation | SSH, Git, Tailscale and remote `kubectl` |
+| System | Role | Address / identifier | Recorded configuration |
+|---|---|---|---|
+| Apollo | Proxmox virtualization host; VM lifecycle, resources, local backups | Proxmox node `apollo` | Ryzen 7 3700X, 16 GiB RAM; Proxmox VE 9.2.0 / pve-manager 9.2.20 and kernel `7.0.14-19-pve` in 2026-12-06 operator output |
+| Athena | Central observability VM | VM 102; LAN `10.10.10.10`; Tailscale `100.93.224.83` | Ubuntu 24.04.5; 2 vCPU, 2048 MB, 32 GB disk; Prometheus, Grafana, Loki |
+| Hermes | Kubernetes, GitOps and AWS emulation VM | VM 101; LAN `10.10.10.11`; Tailscale `100.91.200.31`; `ssh ops@hermes` | Ubuntu 24.04.5; 4 vCPU, 6144 MB, 32 GB disk; k3s single node; about 5.79 GiB allocatable |
+| Artemis | Administrative workstation, not a server | Tailscale browser/SSH access | Arch Linux, fish; GitHub, Terraform validation, application development, SSH and browser access |
+| Hestia | Retired LXC host/service (former CT 101) | See retained incident and retired-service records | Retired in September rebuild; ID 101 now belongs to Hermes QEMU; all historical records preserved |
 
-## Network addressing
+Apollo's private bridge is `10.10.10.1/24`. Host versions and hardware observations above are from historical operator output. Older records describe Apollo storage reliability concerns; see [power-loss investigation](history/apollo-power-loss-2026-09.md).
 
-Apollo's private bridge is `10.10.10.1/24`; Athena is `10.10.10.10` and Hermes is `10.10.10.11`. Tailscale addresses and connectivity details are in [networking](networking.md). Identifiers are included in this private-lab documentation for operator use; redact them before public redistribution as appropriate.
+## Apollo VM topology and backups
 
-## Apollo: versions, storage and reliability
+| Guest | VM ID | vCPU | RAM | Disk | Notes |
+|---|---:|---:|---:|---:|---|
+| Hermes | 101 | 4 | 6144 MB | 32 GB | QEMU VM; QEMU guest agent enabled in sanitized config, runtime not independently verified |
+| Athena | 102 | 2 | 2048 MB | 32 GB | QEMU VM; guest root LV expanded to 30 GiB after disk incident |
 
-The supplied `pveversion -v` output reported Proxmox VE `9.2.0`, `pve-manager 9.2.20`, `qemu-server 9.2.8`, and kernel `7.0.14-19-pve`. Earlier `9.2.2` text referred to a component package version; prior records of VE `9.2.2` and kernel `7.0.2-6-pve` are superseded.
+Checked-in sanitized definitions under [`infrastructure/apollo`](../infrastructure/apollo/) show Hermes `local-lvm` disk, bridge `vmbr0`, onboot, and startup delay. Athena's snapshot includes its original installation ISO reference. Do not use sanitized `.example.conf` snapshots as restore definitions. No additional live VM inspection was performed for this documentation update.
 
-The `Storage` directory is mounted at `/mnt/pve/Storage`. The December inventory contained six VM100 archives, three retired LXC101 archives, and VM101/102 archives. Local post-repair VM101 and VM102 snapshot backups completed on December 6. All seven archives later passed `zstd -t`; there is no verified off-host copy or restore test.
+The inspected Proxmox job selects all guests monthly, snapshot mode, Zstandard compression, destination storage `Storage`. `Storage` is mounted at `/mnt/pve/Storage` and resides on a separate physical disk identified as `sda` with ext4. It remains attached to Apollo, so it is not off-host or off-site protection. Observed current Hermes QEMU backup history: 2026-10-01 (~5.14 GB), 2026-11-01 (~6.2 GB), and 2026-12-06 (~6.3 GB). July–September records for ID 101 were LXC backups and are not backups of current Hermes QEMU. Backup integrity has not been independently verified for these records and no full VM restore has been performed. No backup schedule change or backup execution occurred during this documentation work.
 
-Apollo currently runs, but reliability remains unresolved. The operator reported 1,510 NVMe unsafe shutdowns across 3,259 power cycles, with no NVMe media errors. The Seagate `ST3250318AS` SATA disk reported 22 reallocated sectors, attribute 187 raw 62,732/normalized 1, and 401 CRC errors, despite overall SMART `PASSED`. This disk contains backups and should not be treated as the only copy. Cause of the repeated unclean shutdowns is undetermined. Details and dated baselines are in the [Apollo incident record](history/apollo-power-loss-2026-09.md).
+## Source material
 
-The GPU was identified as a GTX 1660 SUPER negotiating PCIe Gen1 x16 in supplied output. Treat this as a recorded link anomaly, not a confirmed failure or a current performance benchmark.
+- Apollo sanitized VM and backup-job snapshots: [`infrastructure/apollo`](../infrastructure/apollo/README.md).
+- Athena compose and telemetry config: [`docker/telemetry`](../docker/telemetry/README.md).
+- Hermes sanitized Netplan/Alloy snapshots: [`infrastructure/hermes`](../infrastructure/hermes/README.md).
+- K3s/GitOps and workloads: [Kubernetes guide](kubernetes.md).
+- Service ownership, permissions, dependencies and reloads: [configuration inventory](configuration-exports.md).
+- Backup and isolated restoration: [disaster recovery](disaster-recovery.md).
 
-## Current sanitized snapshots
+Some system files and live host state are not checked into this repository. The inventory explicitly marks evidence source and verification status; it is not a deployable configuration bundle.
 
-Apollo VM definitions, network interface excerpt, backup-job excerpt and firewall source/unit snapshots are under [`infrastructure/apollo`](../infrastructure/apollo/README.md). Athena telemetry configs are under [`docker/telemetry`](../docker/telemetry/README.md). Hermes Netplan and Alloy snapshots are under [`infrastructure/hermes`](../infrastructure/hermes/README.md). These omit secrets and generated identifiers and are not automatically deployable.
+## Preserved hardware and capacity observations
 
-Missing reproducibility material includes Apollo storage and remaining network configuration, Grafana provisioning/exported dashboards, Hermes K3s config, and Hermes Floci/exporter run definitions. See [configuration status](configuration-exports.md).
+Apollo storage was about 238.5 GB NVMe and 232.9 GB SATA. Historical operator output reported 1,510 NVMe unsafe shutdowns across 3,259 power cycles with no media errors. Seagate ST3250318AS SATA reported 22 reallocated sectors, attribute 187 raw 62,732/normalized 1, and 401 CRC errors despite SMART overall PASSED. The GTX 1660 SUPER negotiated PCIe Gen1 x16; this remains a recorded anomaly, not proof of GPU failure. Repeated unclean-shutdown cause remains unknown.
 
-## Resource allocation
-
-Apollo reported 16 GiB RAM, with 8.7 GiB available at the sampled time. VM allocations were Hermes 4 vCPU/6 GiB and Athena 2 vCPU/2 GiB. The sum of configured guest memory is 8 GiB; the sum of configured vCPU is 6. No capacity claim should infer CPU oversubscription or sustained headroom from a single sample.
+Earlier output reported qemu-server 9.2.8; references to Proxmox 9.2.2 were component-version confusion superseded by the December inventory. A sampled 8.7 GiB available RAM is historical, not guaranteed headroom. Allocated guest memory totals 8 GiB and configured vCPU totals six; do not infer sustained spare capacity from one sample. Historical VM100 archives remain distinct from removed VM100/disk and current guests.
