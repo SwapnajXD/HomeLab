@@ -7,12 +7,13 @@ flowchart TB
       Backups[("Separate local disk<br/>VM backups · not off-host")]
       subgraph Hermes["Hermes VM101 · shared experimentation server"]
         K3s["Single-node k3s / SQLite<br/>Traefik and cluster components"]
-        Floci["On-demand Docker Floci<br/>shared emulator API :4566"]
-        HAgents["Native Alloy / existing exporters<br/>host and Docker telemetry"]
+        Argo["Argo CD retained operational<br/>project Applications/AppProjects removed"]
+        Floci["Docker Floci installed, stopped<br/>AWS project lifecycle separate"]
+        HAgents["Native Alloy Docker logging restored<br/>existing host / Docker exporters"]
       end
       subgraph Athena["Athena VM102 · central observability"]
-        Prometheus["Prometheus / existing exporters"]
-        Grafana["Grafana :3001"]
+        Prometheus["Prometheus: eight shared targets healthy<br/>guarded LAN endpoint retained<br/>remote-write receiver disabled"]
+        Grafana["Grafana :3001<br/>project dashboard retained for interviews"]
         Loki["Loki / Docker Alloy"]
       end
       Bridge --- Hermes

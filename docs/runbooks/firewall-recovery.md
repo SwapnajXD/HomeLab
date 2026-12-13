@@ -1,11 +1,11 @@
 # Dedicated firewall recovery
 
-Scope: shared host/Docker telemetry and networking must be preserved. Kubernetes observer, application scrape/log/rule/dashboard and NodePort procedures refer to the [temporary project validation environment](../project-validation.md). Kubernetes project teardown is pending; this runbook is retained for any still-installed resources, not as a requirement to keep them permanently. Host guards and startup dependencies must be reviewed before eventual removal.
+Scope: GitOps Platform and DeployLab teardown was verified complete on 2026-12-13. Project NodePorts, RBAC, credentials, renewal timers and Hermes project firewall rules were removed; original Alloy Docker logging was restored. Project-specific instructions below are historical and must not be used to re-enable removed integration. Athena's guarded Prometheus LAN endpoint remains, with remote-write disabled; shared telemetry checks still apply. See [verified resource lifecycle](../project-validation.md).
 
 
 **Planned, service-impacting and untested. Do not execute as part of this documentation update.** Keep console access and preserve current dedicated-table configuration before later recovery work. Do not flush the global ruleset, enable the default nftables service blindly, or remove Docker/Tailscale-managed chains.
 
-## Hermes
+## Hermes — removed project guard, historical recovery procedure
 
 1. Inspect `sudo nft list table inet gitops_nodeport_guard`, guard status, actual service NodePorts and k3s dependency. Compare exact rules with [recorded installed text](../security.md#hermes-nodeport-guard), not table existence alone.
 2. Review `/etc/nftables.d/gitops-nodeport-guard.nft` and unit/drop-in against the saved/recorded version. Restore reviewed file ownership/mode after checking the host (not documented as known). Validate with `sudo nft -c -f /etc/nftables.d/gitops-nodeport-guard.nft`.

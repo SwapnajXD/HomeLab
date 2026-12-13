@@ -1,6 +1,6 @@
 # Documentation completion report
 
-Historical report for the original documentation update, completed December 13, 2026. The subsequent [architecture/lifecycle correction](project-validation.md) classifies independent project deployments as temporary and records Kubernetes teardown as pending. The original file counts and acceptance evidence below describe that preceding update, not permanent service requirements or completed cleanup.
+Historical report for the original documentation update, completed December 13, 2026. The subsequent [architecture/lifecycle correction](project-validation.md) classified independent project deployments as temporary and recorded teardown as pending at that earlier stage. The operator subsequently verified GitOps/DeployLab teardown complete on 2026-12-13; the linked lifecycle page records the retained shared infrastructure and artifacts. The original file counts and acceptance evidence below describe that preceding update, not permanent service requirements or completed cleanup.
 
 ## Files created
 

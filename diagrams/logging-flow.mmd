@@ -1,6 +1,6 @@
 flowchart LR
     AD["Athena Docker logs"] --> AA["Athena Docker Alloy"]
-    HD["Hermes Docker logs"] --> HA["Native Hermes Alloy"]
+    HD["Hermes Docker logs"] --> HA["Native Hermes Alloy<br/>Docker logging restored"]
     AA --> Loki["Shared Athena Loki"]
     HA -->|LAN :3100| Loki
     Loki --> Grafana["Shared Grafana Explore"]

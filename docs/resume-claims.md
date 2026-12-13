@@ -1,6 +1,6 @@
 # Evidence-supported project claims
 
-Separate permanent HomeLab operations from independent projects temporarily validated with its resources; retain project outcomes as historical evidence. Kubernetes project teardown is pending, not completed. See [project lifecycle](project-validation.md). Use dated acceptance evidence and distinguish operator verification from independent checks. See [status](STATUS.md) for the source and limits.
+Separate permanent HomeLab operations from independent projects temporarily validated with its resources; retain project outcomes as historical evidence. GitOps Platform and DeployLab teardown was operator-verified complete on 2026-12-13; retained shared services and demonstration artifacts are documented separately. See [project lifecycle](project-validation.md). Use dated acceptance evidence and distinguish operator verification from independent checks. See [status](STATUS.md) for the source and limits.
 
 - Operated a Proxmox HomeLab separating virtualization, central observability and shared Kubernetes experimentation responsibilities across Apollo, Athena and Hermes.
 - For the independent temporary Kubernetes project, built a CI-to-GitOps delivery path with validated immutable GHCR digests, protected configuration PRs, trusted promotion policy and Argo CD reconciliation into development/production.

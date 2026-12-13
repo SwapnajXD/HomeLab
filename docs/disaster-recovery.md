@@ -4,7 +4,7 @@
 
 ## Recovery scope and project lifecycle
 
-Recover Apollo/VM infrastructure, shared k3s/Floci capacity, central observability and host/Docker telemetry according to actual retained configuration. Restoring a VM backup may also restore temporary project resources; isolate it before reconnecting or allowing GitOps reconciliation. Project Argo/workload/observer/rule checks below preserve the **historical project-era recovery profile**, not permanent HomeLab recovery requirements. Kubernetes project teardown is pending; no removal or restoration is claimed. After any future teardown, restore only resources deliberately retained, not an obsolete project topology. See [lifecycle and ownership](project-validation.md).
+Recover Apollo/VM infrastructure, shared k3s/Floci capacity, central observability and host/Docker telemetry according to actual retained configuration. Restoring a VM backup may also restore temporary project resources; isolate it before reconnecting or allowing GitOps reconciliation. Project Argo/workload/observer/rule checks below preserve the **historical project-era recovery profile**, not permanent HomeLab recovery requirements. GitOps Platform and DeployLab teardown was verified complete on 2026-12-13; no restoration is claimed. Project Applications/RBAC/credentials/renewal/NodePorts/Hermes rules and alerts were removed, while Argo CD and shared services remain operational. Restore only deliberately retained configuration; do not re-enable obsolete project integration or remote-write from an old backup. Floci remains installed but stopped. See [lifecycle and ownership](project-validation.md).
 
 ## Current protection and evidence limits
 

@@ -1,11 +1,11 @@
 # Observability troubleshooting
 
-Scope: shared host/Docker telemetry and networking must be preserved. Kubernetes observer, application scrape/log/rule/dashboard and NodePort procedures refer to the [temporary project validation environment](../project-validation.md). Kubernetes project teardown is pending; this runbook is retained for any still-installed resources, not as a requirement to keep them permanently. Host guards and startup dependencies must be reviewed before eventual removal.
+Scope: GitOps Platform and DeployLab teardown was verified complete on 2026-12-13. Project NodePorts, RBAC, credentials, renewal timers and Hermes project firewall rules were removed; original Alloy Docker logging was restored. Project-specific instructions below are historical and must not be used to re-enable removed integration. Athena's guarded Prometheus LAN endpoint remains, with remote-write disabled; shared telemetry checks still apply. See [verified resource lifecycle](../project-validation.md).
 
 
 Run Hermes sections on Hermes and Athena sections on Athena. These inspections do not renew tokens, reload services or alter the firewall. Do not print environment values, kubeconfig contents, bearer tokens, container environment or private keys. Review logs for sensitive output before sharing.
 
-## Hermes Alloy, startup and observer renewal
+## Hermes Alloy, startup and observer renewal — project-era procedures
 
 ```bash
 sudo systemctl status alloy --no-pager
@@ -87,7 +87,7 @@ sudo systemctl cat prometheus-guard.service
 sudo systemctl cat docker.service
 ```
 
-Host-local Prometheus access can differ from forwarded traffic; the checks must also be made from Hermes when diagnosing remote-write. Confirm flag `web.enable-remote-write-receiver`, LAN-only published bind, guard bridge/interface matches actual `telemetry_telemetry-net`, and allow-counter changes. Do not flush Docker/Tailscale rules. Do not use `compose down -v` or create replacement volumes.
+Host-local Prometheus access can differ from forwarded traffic; the checks must also be made from Hermes when diagnosing remote-write. For the retained baseline, remote-write is disabled; verify the guarded LAN bind and shared targets rather than expecting the old receiver flag. The project-era receiver checks below preserve historical diagnostics. Confirm the guard bridge/interface matches actual `telemetry_telemetry-net` when later inspecting retained networking. Do not flush Docker/Tailscale rules. Do not use `compose down -v` or create replacement volumes.
 
 Native validators in the already running container (no image pull/new container):
 

@@ -1,6 +1,6 @@
 # Centralized observability
 
-Athena VM102 provides permanent shared Prometheus, Grafana and Loki infrastructure; native Hermes Alloy and existing exporters collect host/Docker telemetry. Independent projects temporarily extended that stack with application/Argo metrics, pod logs, rules and dashboard panels. Those extensions are project validation records, not permanent HomeLab services. Kubernetes project teardown is pending; no telemetry configuration was removed here. See [project lifecycle and topology](project-validation.md).
+Athena VM102 provides permanent shared Prometheus, Grafana and Loki infrastructure; native Hermes Alloy and existing exporters provide host/Docker telemetry. Operator verification on 2026-12-13 confirms GitOps Platform and DeployLab teardown complete: original native Alloy Docker logging restored, eleven project Prometheus alerts removed, remote-write receiver disabled, and all eight shared scrape targets healthy. The original Prometheus data volume and Athena guarded LAN endpoint were preserved. The project Grafana dashboard remains for interview demonstrations; its panels do not imply active project workloads or fresh samples. Detailed integration below is historical acceptance evidence. See [verified teardown](project-validation.md).
 
 ## Existing Athena services
 
@@ -14,7 +14,7 @@ Network `telemetry_telemetry-net`: observed subnet `172.18.0.0/16`, bridge `br-7
 
 ```mermaid
 flowchart LR
-    Exporters["Apollo / Athena / Hermes host and Docker exporters"] --> Prom["Shared Athena Prometheus"]
+    Exporters["Apollo / Athena / Hermes host and Docker exporters"] --> Prom["Shared Athena Prometheus<br/>eight shared targets healthy"]
     Prom --> Grafana["Shared Grafana"]
 ```
 
@@ -28,9 +28,9 @@ DeployLab uses pod discovery in `gitops-dev`/`gitops-prod`, requiring the named 
 
 DeployLab metrics: `http_requests_total`, `http_request_duration_seconds_bucket`, `_sum`, `_count`, `http_request_errors_total`, standard process metrics including resident memory. HTTP labels method/route/status use bounded routes; health, readiness and metrics scrapes are excluded from normal request series. Demonstration dev observations: ~0.109 req/s, p95 ~4.75 ms, RSS ~37.76 MiB. These are not benchmarks.
 
-## Project-related remote-write configuration — installed record
+## Project-related remote-write configuration — historical record
 
-Receiver flag `--web.enable-remote-write-receiver`; URL `http://10.10.10.10:9090/api/v1/write`. Host publishing changed from broader `9090:9090` to `10.10.10.10:9090:9090`. Prometheus was recreated with its existing image and persistent volume; no image pull or volume replacement. Existing targets/data were retained, readiness and Grafana internal access worked, Hermes LAN receiver connectivity worked, and Artemis tailnet access to Athena 9090 was refused. The [dedicated forward firewall](security.md) adds the Hermes source restriction; binding alone is not that restriction.
+At project acceptance the receiver used flag `--web.enable-remote-write-receiver`; URL `http://10.10.10.10:9090/api/v1/write`. Host publishing changed from broader `9090:9090` to `10.10.10.10:9090:9090`. Prometheus was recreated with its existing image and persistent volume; no image pull or volume replacement. Existing targets/data were retained, readiness and Grafana internal access worked, Hermes LAN receiver connectivity worked, and Artemis tailnet access to Athena 9090 was refused. The [dedicated forward firewall](security.md) adds the Hermes source restriction; binding alone is not that restriction.
 
 One HTTP 400 out-of-order rejection affected approximately 677 samples. No recurrence was seen in the later window; root cause was not conclusively established.
 
@@ -39,7 +39,7 @@ One HTTP 400 out-of-order rejection affected approximately 677 samples. No recur
 ```mermaid
 flowchart LR
     AD["Athena Docker logs"] --> AA["Athena Docker Alloy"]
-    HD["Hermes Docker logs"] --> HA["Native Hermes Alloy"]
+    HD["Hermes Docker logs"] --> HA["Native Hermes Alloy<br/>Docker logging restored"]
     AA --> Loki["Shared Athena Loki"]
     HA -->|LAN :3100| Loki
     Loki --> Grafana["Shared Grafana Explore"]
@@ -72,7 +72,7 @@ The existing infrastructure rule is `InstanceDown` (`up == 0`, for 1m).
 
 ### Temporary project alert inventory — acceptance record
 
-The following rules belong to independent project validation and are not permanent infrastructure requirements. Their removal remains part of pending teardown review. GitOps rules source is `observability/prometheus/gitops-alerts.yml`; existing `InstanceDown` must be preserved. Rules were transferred and mounted into existing Prometheus. The existing mounted file was written in place using sudo tee to preserve inode, validated with native promtool, and Prometheus reloaded using SIGHUP. Other monitoring containers were not recreated. Exact live GitOps bind source/destination is not exported: discover it before writing; do not assume it matches the source filename.
+The following rules belong to independent project validation and are not permanent infrastructure requirements. All eleven project alerts were removed in the verified 2026-12-13 teardown; the table below preserves their former definitions. GitOps rules source is `observability/prometheus/gitops-alerts.yml`; existing `InstanceDown` must be preserved. Rules were transferred and mounted into existing Prometheus. The existing mounted file was written in place using sudo tee to preserve inode, validated with native promtool, and Prometheus reloaded using SIGHUP. Other monitoring containers were not recreated. Exact live GitOps bind source/destination is not exported: discover it before writing; do not assume it matches the source filename.
 
 | Alert | Expression behavior / duration |
 |---|---|
@@ -92,9 +92,9 @@ DeployLab expressions filter `job="deploylab_pods",service="deploylab",namespace
 
 Final acceptance: 14 targets, all up; 12 rules, all healthy and inactive. These are observations, not fixed future counts. Alert firing/delivery/notification routing were not tested end-to-end; old Telegram history is not proof for these alerts.
 
-## Temporary project Grafana dashboard — acceptance record
+## Retained project Grafana dashboard — historical demonstration
 
-One source dashboard file `observability/grafana/gitops-platform.json` includes demo and separate DeployLab dev/prod sections. Demo panels: availability, request rate, 5xx ratio, p95 latency, Argo sync/health information. DeployLab sections: per-pod availability, request rate, 5xx percentage, p95 latency, process RSS. Filters distinguish environment/namespace, per-pod identity and service.
+The imported project dashboard was retained for interview demonstrations after teardown; it is not evidence of live project telemetry. Its source file `observability/grafana/gitops-platform.json` includes demo and separate DeployLab dev/prod sections. Demo panels: availability, request rate, 5xx ratio, p95 latency, Argo sync/health information. DeployLab sections: per-pod availability, request rate, 5xx percentage, p95 latency, process RSS. Filters distinguish environment/namespace, per-pod identity and service.
 
 5xx ratios use `percentunit` with bounds 0–1 (PR #22). DeployLab idle error queries use `5xx_rate or 0 * total_rate`, divided by `clamp_min(total_rate, 1e-10)` (PR #23), avoiding misleading idle NaN when request series exist. No-traffic latency gaps are expected. Dev observability PR #21 and prod PR #26 extended this existing dashboard.
 
