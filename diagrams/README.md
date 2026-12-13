@@ -1,16 +1,14 @@
-# Olympus V2 diagrams
+# HomeLab Mermaid diagrams
 
-Current Mermaid sources live in `diagrams/`; current documentation lives in `docs/`. They incorporate the operator-reported Athena migration, synchronized 2026-10-09. Detailed telemetry configuration remains the last exported/documented September baseline where the newer account supplies no replacement. No new live audit or restore drill was performed.
+Current standalone sources mirror the embedded diagrams in the guides. They describe December 13 documentation/acceptance state, not continuous live checks. Arrows indicate labelled traffic or dependencies; dashed recovery/notification edges identify planned or unverified behavior.
 
-| Diagram | Scope |
+| Diagram | Scope / embedded guide |
 |---|---|
-| [Architecture](architecture.mmd) | Apollo, Athena telemetry, Hermes K3s and Artemis management |
-| [Networking](networking.mmd) | Wi-Fi WAN, private bridge, NAT and Tailscale API access |
-| [Metrics](metrics-flow.mmd) | Seven reported scrape targets, including Hermes host/Docker metrics |
-| [Logging](logging-flow.mmd) | Athena Alloy/Loki pipeline, retention and Hermes Docker log integration |
-| [Alerting](alerting-flow.mmd) | Validated Prometheus rule and notification tests still pending |
-| [Recovery](recovery-flow.mmd) | Planned recovery sequence and archive verification limits |
+| [Architecture](architecture.mmd) | [Architecture](../docs/architecture.md): Apollo VMs/local backups, Artemis, k3s/Argo/workloads/Traefik/NodePorts/guard, native Alloy, Athena metrics/logs/firewall, Floci |
+| [Networking](networking.mmd) | [Networking](../docs/networking.md): private bridge/NAT, Tailscale and API |
+| [Metrics](metrics-flow.mmd) | [Observability](../docs/observability.md): existing exporters, service ClusterIP scrapes and per-pod DeployLab, LAN remote-write |
+| [Logging](logging-flow.mmd) | [Observability](../docs/observability.md): preserved Docker collection plus Kubernetes API logs to Loki |
+| [Alerting](alerting-flow.mmd) | [Observability](../docs/observability.md): source transfer/rule evaluation, notification tests unverified |
+| [Recovery](recovery-flow.mmd) | [Recovery](../docs/disaster-recovery.md): correct QEMU archive, isolated VM/SQLite validation and deliberate cutover |
 
-Diagrams are also embedded in the [architecture](../docs/architecture.md), [networking](../docs/networking.md), [observability](../docs/observability.md) and [recovery](../docs/disaster-recovery.md) pages for Mermaid-capable Markdown viewers. Raw `.mmd` files contain Mermaid syntax without Markdown fences.
-
-Old standalone diagrams are preserved in [the historical diagram archive](../archive/documentation/diagrams). Embedded diagrams in historical documents retain their original state. Dashed links and pending labels identify work not established by the V2 report. Data-flow arrows in metrics/logging diagrams show data movement, not necessarily connection initiation.
+Preserve [historical diagram archive](../archive/documentation/diagrams/) and embedded diagrams in dated incidents as historical records. Update each current embedded/source pair together. Mermaid syntax rendering is separate from text parity/link checking.

@@ -1,3 +1,6 @@
 flowchart LR
-    Sources["Apollo / Athena / Hermes exporters"] --> Prom["Prometheus on Athena<br/>8 up series observed Dec 6"]
-    Prom --> Grafana["Grafana on Athena"]
+    Exporters["Apollo / Athena / Hermes exporters"] --> Prom["Athena Prometheus"]
+    Services["GitOps app + Argo CD Services<br/>ClusterIP and port"] --> Alloy["Native Hermes Alloy"]
+    Pods["DeployLab individual pod IPs :3000"] --> Alloy
+    Alloy -->|LAN remote-write :9090| Prom
+    Prom --> Grafana["Existing Grafana"]

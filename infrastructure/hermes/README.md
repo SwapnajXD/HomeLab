@@ -1,5 +1,15 @@
 # Hermes infrastructure
 
+## Current platform (December 13, 2026 documentation update)
+
+Hermes is the Kubernetes, GitOps and AWS emulation server: VM 101, Ubuntu 24.04.5, four vCPU, 6144 MB RAM, 32 GB disk; LAN `10.10.10.11`, Tailscale `100.91.200.31`, SSH `ssh ops@hermes`. Acceptance k3s version `v1.36.4+k3s1`; about 5.79 GiB allocatable memory. It runs Argo CD v3.6.4, GitOps demo and DeployLab dev/prod, with native Alloy 1.19.2 collecting Kubernetes and existing Docker telemetry. SQLite datastore and no application PV/PVC requirement are documented in the [Kubernetes guide](../../docs/kubernetes.md).
+
+Host-specific NodePort firewall files/systemd dependency: [security](../../docs/security.md). Alloy config, observer kubeconfig, renewal script/timer/drop-ins and backup paths: [native Alloy](../../docs/services/alloy.md). Floci Compose/data/socket and port migration: [Floci](../../docs/services/floci.md). Central [configuration inventory](../../docs/configuration-exports.md) records permissions, dependencies and missing exact exports; [operations](../../docs/operations.md) and [recovery](../../docs/disaster-recovery.md) explain administration.
+
+## Historical December 6 snapshots and host layout
+
+The text below describes the earlier baseline, retained to preserve host/network/Docker details. Later Kubernetes workloads/log collection and Alloy startup/renewal configuration supersede its earlier gaps. Checked-in config/unit/drop-in files remain historical snapshots, not current full exports.
+
 The operator supplied sanitized [Netplan](01-hermes.yaml), Alloy config, and systemd unit output on 2026-12-06. The unit confirms `Restart=always`, a 100 ms restart delay, and persistent Alloy state at `/var/lib/alloy/data`. Its Description line was truncated in the terminal capture; the unit file in this directory is an audit snapshot and is not installable. The operator installed the [systemd ordering drop-in](alloy/override.conf.example), switched Alloy's Loki endpoint to Athena's private bridge address, and restarted the service. `systemctl show` confirmed ordering after `tailscaled.service`; the service was active, Loki `/ready` returned HTTP 200, and a Loki query returned 60 Hermes log entries in a recent five-minute window. Netplan is a source snapshot and has not been applied or validated here. Hermes is VM 101, Ubuntu 24.04.5, 4 vCPU, 6 GiB RAM, 32 GiB disk, LAN `10.10.10.11`, running single-node K3s `v1.36.4+k3s1`. Floci runs via Docker Compose on-demand, according to the operator.
 
 This directory holds reviewed/sanitized guest configuration snapshots; workload manifests belong in [kubernetes/](../../kubernetes/). K3s configuration and TLS SAN export remain pending.

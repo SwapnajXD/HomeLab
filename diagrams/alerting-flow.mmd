@@ -1,5 +1,4 @@
-flowchart TB
-    Prom["Prometheus"] --> Rule["InstanceDown rule"]
-    Prom --> Grafana["Grafana"]
-    Grafana -.-> Notify["Notification delivery not verified"]
-    Disk["Disk alert / external heartbeat pending"] -.-> Notify
+flowchart LR
+    Source["GitOps source-controlled rules"] -->|operator transfer / native validation| Rules["Athena Prometheus evaluation"]
+    Rules --> Grafana["Existing Grafana"]
+    Rules -.-> Notify["Alert firing / notification delivery untested"]

@@ -1,7 +1,5 @@
-# Terraform
+# Terraform and AWS automation
 
-Terraform-based V2 infrastructure provisioning remains planned. The September 14 continuation reports Floci deployed on Hermes via on-demand Docker Compose; current Terraform provisioning has not been established.
+Active AWS Infrastructure Automation Platform source is maintained in the sibling `aws-iac-platform` repository, with separate real AWS and Floci backend/provider configuration. Floci runs on Hermes through Docker Compose; functional emulator acceptance is recorded with four residual proposed changes. Real AWS runtime provisioning/acceptance remains incomplete. The HomeLab itself and k3s are not claimed to be Terraform-provisioned.
 
-The earlier [Floci](../archive/v1/terraform/floci/) and [LocalStack](../archive/v1/terraform/localstack/) examples are preserved once under `archive/v1/terraform/`. No duplicate `terraform/archive/` tree is maintained.
-
-See the [infrastructure baseline](../docs/infrastructure.md) and [roadmap](../docs/roadmap.md). Future active Terraform modules belong here; state and credentials remain excluded from Git.
+See [Floci integration and limitations](../docs/services/floci.md), [status](../docs/STATUS.md), and [infrastructure inventory](../docs/infrastructure.md). Earlier [Floci](../archive/v1/terraform/floci/) and [LocalStack](../archive/v1/terraform/localstack/) examples remain historical archives, not current provisioning roots. Keep state, plans and credentials outside Git.

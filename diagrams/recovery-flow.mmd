@@ -1,16 +1,8 @@
 flowchart TB
-    Start["Recovery planning"] --> Apollo["Recover Apollo host and storage"]
-    Apollo --> Network["Verify vmbr0, routing, firewall and Tailscale"]
-    Network --> Athena["Recover Athena VM 102"]
-    Network --> Hermes["Recover Hermes VM 101"]
-    Archive["Local post-repair VM101/102 archives<br/>Compression checked; restore untested"] -.-> Athena
-    HBackup["Hermes backup baseline<br/>Pending"] -.-> Hermes
-    Athena --> Telemetry["Verify telemetry data and service health<br/>Eight up series observed Dec 6"]
-    Hermes --> K3s["Verify K3s Ready and workload data"]
-    Network --> Access["Verify Artemis SSH and API access"]
-    Telemetry --> Validate["Record isolated recovery results"]
-    K3s --> Validate
-    Access --> Validate
-    Validate --> Pending["Off-host copies and restore test pending"]
-    classDef pending fill:#fff3cd,stroke:#9a6700,color:#24292f;
-    class Start,Archive,HBackup,Pending pending;
+    Plan["Planned and untested recovery"] --> Select["Select current QEMU backup<br/>exclude LXC101"]
+    Select --> Isolate["Restore unused VM ID<br/>isolated network and identities"]
+    Isolate --> DB["Validate SQLite + token + server configuration"]
+    DB --> Cluster["Verify k3s, Argo and workloads"]
+    Cluster --> Telemetry["Verify metrics, logs and firewalls"]
+    Telemetry --> Cutover["Fence original; reconnect only after validation"]
+    Limits["Local Apollo backups only<br/>no independent integrity or full restore verification"] -.-> Select
