@@ -1,61 +1,49 @@
-# HomeLab architecture
+# Permanent HomeLab architecture
 
-The platform sits on one Proxmox host. Apollo provides VM lifecycle, resources and local backups for Hermes and Athena. Artemis is the Arch Linux administrative workstation (fish shell), used for GitHub, Terraform validation, application development, SSH administration and Tailscale browser access. It is not an infrastructure server. Hestia remains in historical documentation as a former host/service; its records are preserved and must not be confused with current Hermes VM 101.
+HomeLab is permanent infrastructure for learning, experimentation and testing. Apollo provides virtualization, resources, networking and local VM backups for Hermes and Athena. Artemis is the Arch Linux administrative workstation using fish, SSH/Git and Tailscale. Hestia remains preserved in historical records; former CT101 must not be confused with Hermes QEMU VM101.
+
+The diagram shows shared infrastructure capabilities. k3s is the Kubernetes experimentation environment; Floci is an on-demand AWS emulator. It does not require a permanent application deployment in either environment.
 
 ```mermaid
-flowchart LR
-  Artemis["Artemis<br/>Arch Linux / fish<br/>admin workstation"]
-  GitHub["GitHub<br/>app + config + infra repositories"]
-  Apollo["Apollo<br/>Proxmox VE"]
-  Backups[("Storage disk<br/>local VM backups")]
-  subgraph Hermes["Hermes VM 101 · 10.10.10.11 · 100.91.200.31"]
-    K3s["Single-node k3s"]
-    Argo["Argo CD"]
-    Traefik["Traefik ingress"]
-    Dev["gitops-dev<br/>GitOps app + DeployLab"]
-    Prod["gitops-prod<br/>GitOps app + DeployLab"]
-    Guard["nftables NodePort guard<br/>tailscale0 allow / other local ingress drop"]
-    AlloyH["Native Alloy<br/>metrics + pod logs"]
-    Floci["Docker Floci<br/>API 4566 · ALB 8081"]
-    K3s --> Argo
-    K3s --> Traefik
-    K3s --> Dev
-    K3s --> Prod
-    Guard -->|application traffic| Dev
-    Guard -->|application traffic| Prod
-  end
-  subgraph Athena["Athena VM 102 · 10.10.10.10 · 100.93.224.83"]
-    PGuard["Prometheus nftables guard"]
-    Prom["Prometheus"]
-    Graf["Grafana :3001"]
-    Loki["Loki"]
-    Prom --> Graf
-    Loki --> Graf
-    PGuard -.->|filters| Prom
-  end
-  Apollo --> Hermes
-  Apollo --> Athena
-  Apollo -->|backup management| Backups
-  Hermes -.->|VM backup| Backups
-  Athena -.->|VM backup| Backups
-  Artemis -->|"Administrative traffic: Tailscale / SSH / API"| Hermes
-  Artemis -->|"Tailscale browser access"| Graf
-  GitHub -->|"GitOps reconciliation: read-only repo access"| Argo
-  AlloyH -->|"Metrics: LAN remote-write :9090"| Prom
-  AlloyH -->|"Logs: Loki push :3100"| Loki
-  Traefik --> Dev
-  Traefik --> Prod
-  Artemis -->|"Application traffic: Tailscale 30080–30083"| Guard
-  Artemis -->|"Emulator traffic: API 4566 / ALB 8081"| Floci
+flowchart TB
+    Artemis["Artemis<br/>Administrative workstation"] -->|SSH / Tailscale| Apollo
+    Artemis -->|SSH / Kubernetes API over Tailscale| Hermes
+    Artemis -->|Tailscale Grafana access| Grafana
+    subgraph Apollo["Apollo · Proxmox VE · one physical failure domain"]
+      Bridge["Private bridge / routing<br/>10.10.10.1/24"]
+      Backups[("Separate local disk<br/>VM backups · not off-host")]
+      subgraph Hermes["Hermes VM101 · shared experimentation server"]
+        K3s["Single-node k3s / SQLite<br/>Traefik and cluster components"]
+        Floci["On-demand Docker Floci<br/>shared emulator API :4566"]
+        HAgents["Native Alloy / existing exporters<br/>host and Docker telemetry"]
+      end
+      subgraph Athena["Athena VM102 · central observability"]
+        Prometheus["Prometheus / existing exporters"]
+        Grafana["Grafana :3001"]
+        Loki["Loki / Docker Alloy"]
+      end
+      Bridge --- Hermes
+      Bridge --- Athena
+      Hermes -.->|VM backup| Backups
+      Athena -.->|VM backup| Backups
+    end
+    HAgents -->|host / Docker metrics| Prometheus
+    HAgents -->|host Docker logs| Loki
+    Prometheus --> Grafana
+    Loki --> Grafana
 ```
 
-Traffic classes: administrative access uses the existing Tailscale/SSH paths; application traffic enters through existing Traefik ingress or the four guarded NodePorts; metrics travel from native Hermes Alloy over the LAN to Athena Prometheus remote-write; Kubernetes logs travel from Alloy to Athena Loki; Argo CD polls the GitOps repository with read-only access; Apollo writes guest backups to its local separate disk. The NodePort firewall does not make all cluster or Traefik access Tailscale-only.
+| System | Permanent infrastructure responsibility |
+|---|---|
+| Apollo | VM lifecycle, allocation, private networking and local backups |
+| Athena | Central metrics, logs and dashboards for the lab, existing telemetry services |
+| Hermes | Shared k3s/Docker experimentation capacity, on-demand Floci and host telemetry |
+| Artemis | Administration, development, GitHub operations and Terraform validation |
 
-| Host | Responsibility | State |
-|---|---|---|
-| Apollo | Proxmox, VM lifecycle, resource allocation, local VM backups | One physical failure domain; see [Apollo](../infrastructure/apollo/README.md) |
-| Athena | Central Prometheus, Grafana, Loki | Existing Docker Compose observability stack; see [Athena](../infrastructure/athena/README.md) |
-| Hermes | Single-node k3s, Argo CD, workloads, native Alloy, Floci | See [Hermes](../infrastructure/hermes/README.md) |
-| Artemis | Administration and development | Workstation only |
+## Temporary project validation
 
-See [network and ports](networking.md), [Kubernetes](kubernetes.md), [observability](observability.md), [configuration inventory](configuration-exports.md), and [recovery](disaster-recovery.md). Acceptance-era state is not continuous monitoring.
+The Kubernetes GitOps Platform, DeployLab and AWS Infrastructure Automation Platform are independent projects temporarily validated on shared HomeLab resources. Their workloads, project Argo deployment, namespaces, ingress names, NodePorts, emulated application stacks and project telemetry are documented in the separate [temporary project environment inventory and topology](project-validation.md). They are excluded from this permanent architecture.
+
+Kubernetes project teardown is **pending**, not completed. This classification changes documentation only; installed project resources and host dependencies must remain accounted for until separately reviewed removal is executed and verified. Historical acceptance evidence and operational lessons remain available.
+
+See [infrastructure inventory](infrastructure.md), [shared network/services](networking.md), [configuration lifecycle inventory](configuration-exports.md), [observability](observability.md) and [recovery](disaster-recovery.md). There is no node-level HA, off-host backup or tested full-VM recovery guarantee.

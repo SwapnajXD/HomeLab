@@ -1,8 +1,8 @@
 # Hermes infrastructure
 
-## Current platform (December 13, 2026 documentation update)
+## Shared infrastructure and temporary validation (December 13, 2026)
 
-Hermes is the Kubernetes, GitOps and AWS emulation server: VM 101, Ubuntu 24.04.5, four vCPU, 6144 MB RAM, 32 GB disk; LAN `10.10.10.11`, Tailscale `100.91.200.31`, SSH `ssh ops@hermes`. Acceptance k3s version `v1.36.4+k3s1`; about 5.79 GiB allocatable memory. It runs Argo CD v3.6.4, GitOps demo and DeployLab dev/prod, with native Alloy 1.19.2 collecting Kubernetes and existing Docker telemetry. SQLite datastore and no application PV/PVC requirement are documented in the [Kubernetes guide](../../docs/kubernetes.md).
+Hermes is the shared Kubernetes/Docker experimentation and on-demand AWS emulation server: VM 101, Ubuntu 24.04.5, four vCPU, 6144 MB RAM, 32 GB disk; LAN `10.10.10.11`, Tailscale `100.91.200.31`, SSH `ssh ops@hermes`. Acceptance k3s version `v1.36.4+k3s1`; about 5.79 GiB allocatable memory. Temporary project acceptance recorded Argo CD v3.6.4, GitOps demo and DeployLab dev/prod, extending native Alloy 1.19.2 with Kubernetes telemetry. The shared native collector and host/Docker telemetry are infrastructure; the project workloads, observer and telemetry additions are temporary resources. **Kubernetes project teardown is pending; no removal is claimed.** See the [project inventory and lifecycle](../../docs/project-validation.md). SQLite datastore and no application PV/PVC requirement are documented in the [Kubernetes guide](../../docs/kubernetes.md).
 
 Host-specific NodePort firewall files/systemd dependency: [security](../../docs/security.md). Alloy config, observer kubeconfig, renewal script/timer/drop-ins and backup paths: [native Alloy](../../docs/services/alloy.md). Floci Compose/data/socket and port migration: [Floci](../../docs/services/floci.md). Central [configuration inventory](../../docs/configuration-exports.md) records permissions, dependencies and missing exact exports; [operations](../../docs/operations.md) and [recovery](../../docs/disaster-recovery.md) explain administration.
 

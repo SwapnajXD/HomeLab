@@ -2,6 +2,10 @@
 
 This page records configured controls and acceptance evidence. It does not establish penetration-tested security or a production certification. [Kubernetes](kubernetes.md) covers GitHub governance, AppProjects and workload controls; [Alloy](services/alloy.md) covers observer authentication and privilege-boundary concerns.
 
+## Infrastructure and project scope
+
+Shared host, Docker/Tailscale and central telemetry security are permanent operational concerns. The four NodePorts and observer identity were temporary project validation additions. The NodePort guard and k3s dependency, Athena receiver/guard/Docker dependency, and Alloy integration are recorded installed host changes whose retention/removal requires review. **Kubernetes teardown is pending.** No rule or unit was removed by reclassifying the architecture. Preserve guards for any still-present exposure and avoid breaking shared service dependencies. See [resource ownership and pending cleanup](project-validation.md).
+
 ## Hermes NodePort guard
 
 Installed before enabling TCP 30080–30083, `/etc/nftables.d/gitops-nodeport-guard.nft` filters incoming local-node traffic before Kubernetes destination NAT. Exact installed text from the supplied acceptance record:

@@ -2,6 +2,10 @@
 
 **Recovery procedures below are planned and untested. No VM restore, backup execution, credential renewal, service restart or infrastructure change was performed during this documentation update.** Existing local backup coverage is not tested disaster recovery; no guaranteed RPO/RTO is established.
 
+## Recovery scope and project lifecycle
+
+Recover Apollo/VM infrastructure, shared k3s/Floci capacity, central observability and host/Docker telemetry according to actual retained configuration. Restoring a VM backup may also restore temporary project resources; isolate it before reconnecting or allowing GitOps reconciliation. Project Argo/workload/observer/rule checks below preserve the **historical project-era recovery profile**, not permanent HomeLab recovery requirements. Kubernetes project teardown is pending; no removal or restoration is claimed. After any future teardown, restore only resources deliberately retained, not an obsolete project topology. See [lifecycle and ownership](project-validation.md).
+
 ## Current protection and evidence limits
 
 Apollo's monthly all-guest snapshot job uses zstd and destination `Storage`, a separate `sda` ext4 disk on the same Apollo host. Observed Hermes QEMU archives: Oct 1 2026 (~5.14 GB), Nov 1 (~6.2 GB), Dec 6 (~6.3 GB, approximately 5.87 GiB). July–September ID-101 archives were retired Hestia LXC, not Hermes QEMU. The older December 6 HomeLab record reports approximately 5.9 GB and compression checks; units/rounding explain some size difference, and sizes must not be used as archive identity.
@@ -12,7 +16,7 @@ Known dated filename for Hermes from the December report: `vzdump-qemu-101-2026_
 
 QEMU agent was enabled in VM101 config, but runtime operation is unverified; older December evidence reports inactive agent and skipped freeze. VM102 previously had freeze disabled. Treat recorded snapshots as potentially crash-consistent. Apollo's SATA SMART concerns and power reliability are retained in [hardware history](history/apollo-power-loss-2026-09.md). A separate local disk is not off-host/off-site protection.
 
-## Planned isolated Hermes VM recovery
+## Planned isolated Hermes VM recovery — project-era profile
 
 1. On Apollo inspect current VM/CT inventory and `/mnt/pve/Storage/dump/`. Select an actual **QEMU VM101** archive and retain its log, timestamp, checksum and expected guest/config version. Exclude LXC101 and VM100 artifacts. Verify compressed-stream integrity separately from restore behavior. Preserve a secure recovery copy; no off-host copy is currently established.
 2. Choose an unused **isolated** VM ID after checking both VM and CT inventories; no fixed recovery ID is assumed. Restore through the Proxmox restore workflow to that ID with NIC disconnected or on an isolated bridge. This is a disk-consuming, service-impacting recovery operation requiring a reviewed storage/network plan. Do not overwrite VM101.
@@ -54,7 +58,7 @@ After an operator reviews and authorizes recovery, starting `alloy-observer-rene
 
 Select a known-good immutable application digest and source revision from reviewed Git history; prepare a config PR with explicit rollback reason/metadata required by trusted policy. Do not assume the acceptance-time A/B references are always the desired recovery target. Let trusted policy validate registry digest, environment/application restrictions and freshness, then an authorized maintainer merges. Observe Argo reconciliation and endpoints/telemetry. The demonstrated rollback affected development while production stayed on release A; it does not establish zero downtime.
 
-To revert NodePorts, prepare a config PR setting selected service types to `ClusterIP` and **remove** their nodePort fields (schema prohibits nodePort with ClusterIP), or review a targeted revert of PR #27. Retain ingress and image references. Merge through policy, then verify Argo revision and actual service type. Direct URLs will cease working; existing Traefik host routes are a separate path. Keep firewall protection until the exposure change is confirmed. Use [hard refresh](operations.md#nodeport-troubleshooting) only when stale repository observation is diagnosed.
+To revert NodePorts, prepare a config PR setting selected service types to `ClusterIP` and **remove** their nodePort fields (schema prohibits nodePort with ClusterIP), or review a targeted revert of PR #27. Retain ingress and image references. Merge through policy, then verify Argo revision and actual service type. Direct URLs will cease working; existing Traefik host routes are a separate path. Keep firewall protection until the exposure change is confirmed. Use [hard refresh](operations.md#temporary-project-nodeport-troubleshooting) only when stale repository observation is diagnosed.
 
 ## Firewall and Floci recovery
 
@@ -71,8 +75,8 @@ flowchart TB
     Plan["Planned and untested recovery"] --> Select["Select current QEMU backup<br/>exclude LXC101"]
     Select --> Isolate["Restore unused VM ID<br/>isolated network and identities"]
     Isolate --> DB["Validate SQLite + token + server configuration"]
-    DB --> Cluster["Verify k3s, Argo and workloads"]
-    Cluster --> Telemetry["Verify metrics, logs and firewalls"]
+    DB --> Cluster["Verify shared k3s and intended retained resources<br/>project restoration is conditional"]
+    Cluster --> Telemetry["Verify shared host/Docker telemetry and firewalls"]
     Telemetry --> Cutover["Fence original; reconnect only after validation"]
     Limits["Local Apollo backups only<br/>no independent integrity or full restore verification"] -.-> Select
 ```

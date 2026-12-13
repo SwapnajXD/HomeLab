@@ -1,6 +1,9 @@
-# Hermes Kubernetes and GitOps platform
+# Shared Hermes Kubernetes and temporary project validation
 
-Hermes (VM 101) runs the primary single-node k3s cluster. The version verified at project acceptance was `v1.36.4+k3s1`; the acceptance observation is not a live check. Hermes is Ubuntu 24.04.5 LTS with four vCPU, 6144 MB RAM, a 32 GB virtual disk and about 5.79 GiB Kubernetes allocatable memory. See [Hermes host](../infrastructure/hermes/README.md), [networking](networking.md), and [operations](operations.md).
+Hermes (VM101) provides the shared single-node k3s learning and test environment. The version verified at project acceptance was `v1.36.4+k3s1`; the acceptance observation is not a live check. Hermes is Ubuntu 24.04.5 LTS with four vCPU, 6144 MB RAM, a 32 GB virtual disk and about 5.79 GiB Kubernetes allocatable memory. See [Hermes host](../infrastructure/hermes/README.md), [networking](networking.md), and [operations](operations.md).
+
+
+The independent Kubernetes GitOps Platform and DeployLab temporarily used this cluster. Argo CD, the six project Applications, namespaces, releases, policies, ingress routes, NodePorts and observer integration below are **project validation resources**, not permanent HomeLab services. `prod` names a project demonstration environment. **Kubernetes project teardown is pending; no cleanup is claimed.** See the [separate temporary project inventory and teardown checklist](project-validation.md). The details and immutable release references below preserve historical acceptance; they are not permanent deployment requirements.
 
 ## Cluster and datastore
 
@@ -41,7 +44,7 @@ AppProject definitions in the configuration repository currently allow:
 
 All three projects allow only source `git@github.com:SwapnajXD/gitops-platform-config.git` and destinations on `https://kubernetes.default.svc`. All three project definitions have an empty cluster-resource allowlist. Core resources use the empty API group; Deployment uses `apps`, Ingress/NetworkPolicy `networking.k8s.io`, PDB `policy`, Role/RoleBinding `rbac.authorization.k8s.io`, and Application `argoproj.io`. The observer service account uses namespace Roles, not cluster-wide grants. All six inspected Application manifests set automated reconciliation with `prune: true` and `selfHeal: true`; root discovers the direct children in `argocd/apps` with `recurse: false`. Review manifests before changing sync policy. The restricted AppProjects constrain application-managed resources; Argo controller installation itself includes cluster-scoped CRDs/RBAC and is not limited to the observer Roles. Repository access for Argo CD is read-only.
 
-## Workload inventory
+## Temporary workload inventory — historical acceptance
 
 | Application | Namespace | Replicas | Service | Ingress | Direct access |
 |---|---|---:|---|---|---|
@@ -80,7 +83,7 @@ Configured controls: UID/GID/fsGroup 10001, `runAsNonRoot`, RuntimeDefault secco
 
 Both releases in a namespace share namespace-level ResourceQuota and LimitRange. The inspected chart sets LimitRange default requests 25m/64Mi, default limits 200m/128Mi, and per-container maxima 500m/512Mi in both namespaces. DeployLab disables duplicate policy objects. Production normally runs four pods across both applications; quota allows one additional surge pod. Run production rollouts sequentially to reduce quota contention. NetworkPolicy support exists in the Helm chart but is disabled. Multiple replicas and PDBs do not provide node-level availability on this single-node cluster.
 
-## Acceptance and limitations
+## Independent project acceptance and limitations
 
 Functionally complete within the agreed GitOps and deployment scope: CI/CD, immutable image promotion, protected configuration PRs, Argo CD deployment, dev/prod workloads, controlled rollback, DeployLab, health/readiness and release metadata, application metrics, structured pod logs, remote-write, confirmed dashboard functionality, healthy alert evaluation, four Tailscale NodePorts, and persistent firewall service configuration were verified during acceptance.
 

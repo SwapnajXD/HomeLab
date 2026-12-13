@@ -1,5 +1,8 @@
 # Observability troubleshooting
 
+Scope: shared host/Docker telemetry and networking must be preserved. Kubernetes observer, application scrape/log/rule/dashboard and NodePort procedures refer to the [temporary project validation environment](../project-validation.md). Kubernetes project teardown is pending; this runbook is retained for any still-installed resources, not as a requirement to keep them permanently. Host guards and startup dependencies must be reviewed before eventual removal.
+
+
 Run Hermes sections on Hermes and Athena sections on Athena. These inspections do not renew tokens, reload services or alter the firewall. Do not print environment values, kubeconfig contents, bearer tokens, container environment or private keys. Review logs for sensitive output before sharing.
 
 ## Hermes Alloy, startup and observer renewal

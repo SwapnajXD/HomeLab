@@ -2,6 +2,8 @@
 
 Hermes runs Grafana Alloy 1.19.2 natively as `alloy.service`, executable `/usr/bin/alloy`, service account `alloy`, active configuration `/etc/alloy/config.alloy`, persistent state `/var/lib/alloy/data`. Host/Docker telemetry was preserved while Kubernetes/GitOps telemetry was added. This is distinct from Athena's Docker Alloy service.
 
+Native Alloy host/Docker collection is permanent shared telemetry. The Kubernetes observer, project scrape/log fragments, project environment and token-renewal machinery below were temporary validation additions. Their installed dependencies remain documented until separately reviewed cleanup; Kubernetes teardown is pending. Retain the shared collector and unrelated telemetry. See [project lifecycle](../project-validation.md).
+
 ## Startup, configuration and backups
 
 The active combined config is `root:alloy`, mode `0640`. `/etc/alloy/gitops.env` is `root:alloy`, `0640`, and supplies the nonsecret setting:

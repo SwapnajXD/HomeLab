@@ -8,4 +8,6 @@ After importing and reviewing the current files, validate with the deployed Prom
 
 ## Later GitOps integration
 
+These GitOps/DeployLab rules are a temporary project acceptance record, separate from the shared InstanceDown rule. [Kubernetes project teardown is pending](../../../docs/project-validation.md); no rule or configuration has been removed here.
+
 The two local InstanceDown-only snapshots above predate the GitOps and DeployLab rule additions. Acceptance records native promtool validation, in-place mounted-file writes and SIGHUP reload, with 12 total healthy/inactive rules including InstanceDown. The authoritative platform expressions are in the configuration repository; the exact additional live bind path remains unexported. See [rules and operational details](../../../docs/observability.md#alert-rules).

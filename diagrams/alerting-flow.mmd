@@ -1,4 +1,4 @@
 flowchart LR
-    Source["GitOps source-controlled rules"] -->|operator transfer / native validation| Rules["Athena Prometheus evaluation"]
-    Rules --> Grafana["Existing Grafana"]
-    Rules -.-> Notify["Alert firing / notification delivery untested"]
+    Targets["Shared infrastructure scrape targets"] --> Rule["Existing InstanceDown rule<br/>Athena Prometheus"]
+    Rule --> Grafana["Shared Grafana"]
+    Rule -.-> Notify["Notification delivery unverified"]
