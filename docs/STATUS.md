@@ -2,13 +2,13 @@
 
 HomeLab provides permanent learning, experimentation and testing infrastructure. Independent project acceptance is preserved below: the Kubernetes GitOps Platform and DeployLab integration were accepted within scope; AWS platform Floci recovery was accepted with limitations. These are historical project outcomes, not permanent HomeLab services or a new live test. Real AWS runtime acceptance remains separate and incomplete.
 
-## Permanent infrastructure and pending cleanup
+## Permanent infrastructure and verified project teardown
 
 HomeLab is permanent infrastructure for learning, experimentation and testing. Apollo/VMs, shared networking, k3s/Docker experimentation capacity, on-demand Floci and central host/Docker observability are infrastructure. The Kubernetes GitOps Platform, DeployLab and AWS Infrastructure Automation Platform are independent temporary validation environments, not permanent HomeLab services.
 
-**Kubernetes project teardown: pending, not completed.** This correction performs no resource removal or live reinspection. The last accepted deployment remains historical evidence; it does not prove current runtime state. Project workloads/NodePorts/Argo/pod telemetry and emulated AWS stacks are excluded from permanent diagrams and inventories; installed host configuration and dependencies remain documented for maintenance until later reviewed cleanup. See [temporary project inventory, topology and lifecycle](project-validation.md).
+**GitOps Platform and DeployLab teardown: verified complete on 2026-12-13**, from the operator-supplied verification. All six project pods, five child Applications plus root, three project AppProjects and four NodePorts were removed, along with project RBAC, credentials, renewal timers and Hermes firewall rules. k3s, Argo CD, Traefik, Docker and Tailscale remain operational. Original native Alloy Docker logging was restored; eleven project alerts were removed and remote-write disabled. All eight shared scrape targets are healthy, with the original Prometheus data volume and Athena guarded LAN endpoint retained. Empty project namespaces and the Grafana interview dashboard remain. Floci is installed but stopped; AWS lifecycle is separate. Hermes observed RAM usage decreased from 3154 MiB to 2921 MiB (233 MiB), a point-in-time observation. See [verified results and historical evidence](project-validation.md). No live verification or infrastructure change was performed by this documentation update.
 
-The source review, acceptance results, access failures and documentation validation recorded below belong to the preceding documentation update. This focused architecture correction does not repeat those audits, builds or infrastructure checks. Project completion is independent of teardown completion.
+The source review, acceptance results, access failures and documentation validation recorded below belong to the preceding documentation update. This teardown documentation update does not repeat those audits, builds or infrastructure checks. Historical project acceptance is preserved separately from the later verified teardown.
 
 ## Evidence classification
 

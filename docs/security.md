@@ -4,11 +4,11 @@ This page records configured controls and acceptance evidence. It does not estab
 
 ## Infrastructure and project scope
 
-Shared host, Docker/Tailscale and central telemetry security are permanent operational concerns. The four NodePorts and observer identity were temporary project validation additions. The NodePort guard and k3s dependency, Athena receiver/guard/Docker dependency, and Alloy integration are recorded installed host changes whose retention/removal requires review. **Kubernetes teardown is pending.** No rule or unit was removed by reclassifying the architecture. Preserve guards for any still-present exposure and avoid breaking shared service dependencies. See [resource ownership and pending cleanup](project-validation.md).
+Shared host, Docker/Tailscale and central telemetry security remain permanent operational concerns. Operator verification on 2026-12-13 confirms project NodePorts, RBAC, credentials, renewal timers and Hermes project firewall rules removed. Athena's guarded Prometheus LAN endpoint remains; the remote-write receiver is disabled. The Hermes guard/observer implementation below is historical evidence, not a rule or credential to reinstall. Exact remaining systemd/drop-in file contents were not supplied. See [verified teardown and retained resources](project-validation.md).
 
 ## Hermes NodePort guard
 
-Installed before enabling TCP 30080–30083, `/etc/nftables.d/gitops-nodeport-guard.nft` filters incoming local-node traffic before Kubernetes destination NAT. Exact installed text from the supplied acceptance record:
+Historical implementation, superseded by removal of the project NodePorts and Hermes firewall rules on 2026-12-13. Installed before enabling TCP 30080–30083, `/etc/nftables.d/gitops-nodeport-guard.nft` filters incoming local-node traffic before Kubernetes destination NAT. Exact installed text from the supplied acceptance record:
 
 ```nft
 table inet gitops_nodeport_guard {
@@ -72,7 +72,7 @@ Recorded behavior: forward hook priority -10, policy accept; permit traffic from
 
 `/etc/systemd/system/prometheus-guard.service` is an enabled oneshot, ordered before Docker/tailscaled; ExecStart loads its dedicated file and ExecStop deletes its dedicated table. A Docker drop-in requires and orders Docker after the guard; its exact filename and text are unexported. `nftables.service` was disabled because global ruleset handling could disrupt Docker/Tailscale. Temporary iptables test restrictions were removed after guard installation.
 
-Verified in acceptance: Hermes remote-write and Grafana internal datasource worked; Artemis tailnet connection to Athena 9090 was refused; guard allow counter increased. Unauthorized LAN rejection and reboot persistence remain untested. The bridge dependency can break on network recreation. Internal telemetry containers remain trusted; forwarded traffic filtering does not cover every local path. Stopping the guard removes its table. Remote-write uses the trusted LAN without application TLS/authentication.
+Verified in acceptance: Hermes remote-write and Grafana internal datasource worked; Artemis tailnet connection to Athena 9090 was refused; guard allow counter increased. Unauthorized LAN rejection and reboot persistence remain untested. The bridge dependency can break on network recreation. Internal telemetry containers remain trusted; forwarded traffic filtering does not cover every local path. Stopping the guard removes its table. At acceptance, remote-write used the trusted LAN without application TLS/authentication; the receiver is now disabled while the guarded LAN endpoint remains.
 
 ## Credentials and remaining risks
 

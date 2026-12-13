@@ -10,6 +10,6 @@ Do not apply this snapshot blindly. Provision a replacement Proxmox exporter cre
 
 ## Later integration and snapshot age
 
-The base telemetry services/volumes are shared infrastructure. Project rules, dashboards and application/Argo telemetry were temporary validation extensions; [Kubernetes project teardown remains pending](../../docs/project-validation.md), with no configuration removed here.
+The base telemetry services/volumes are shared infrastructure. Project rules, dashboards and application/Argo telemetry were temporary validation extensions; [GitOps/DeployLab teardown was verified complete on 2026-12-13](../../docs/project-validation.md): eleven project alerts removed, remote-write disabled, all eight shared targets healthy and original Prometheus volume preserved. Athena's guarded LAN endpoint and interview dashboard were retained. This update changed documentation only.
 
 The checked-in Compose/config files are December 6 snapshots. They predate the LAN-only Prometheus bind, remote-write receiver flag and additional GitOps rule mounts. Those installed changes are documented in [observability](../../docs/observability.md) and [configuration inventory](../../docs/configuration-exports.md); the full current live export was inaccessible. Grafana dashboard source now exists in the GitOps config repository and dev/prod import/save was recorded; this is distinct from exporting Grafana DB/datasource state. Preserve these snapshots as dated records and do not deploy them as current configuration.

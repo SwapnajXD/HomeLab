@@ -6,7 +6,7 @@ Run inspection commands on the named host. The inspection examples below are rea
 
 ## Operational scope
 
-HomeLab services support independent temporary projects. Cluster node/system health and shared telemetry are infrastructure concerns; project namespace/Application/service and endpoint checks below apply only to the recorded validation environment while present. They are not permanent service acceptance requirements. **Kubernetes project teardown is pending.** Consult [project ownership](project-validation.md) before later cleanup; no commands were executed for this correction.
+HomeLab services support independent temporary projects. GitOps Platform and DeployLab teardown was verified complete on 2026-12-13. Shared k3s/Argo CD/Traefik/Docker/Tailscale remain operational; project pods, Applications/AppProjects, NodePorts, RBAC/credentials/renewal timers and Hermes project firewall rules were removed. Project namespace/Application/NodePort/endpoint checks below are historical procedures and are not expected to succeed for the removed environment. Use node/system health and shared telemetry checks for the retained infrastructure; do not redeploy or restore project integration merely to satisfy old checks. See [verified resource lifecycle](project-validation.md).
 
 ## Kubernetes health — Hermes
 
@@ -24,7 +24,7 @@ sudo k3s kubectl get pv
 sudo k3s kubectl get pvc -A
 ```
 
-Compare desired replicas and immutable image references with reviewed environment values. Production normally has four workload pods and capacity for one additional surge; coordinate sequential production rollouts. Do not change quota or scale workloads merely to bypass a failed rollout. Argo CD must remain the deployment authority.
+Compare desired replicas and immutable image references with reviewed environment values. During historical project acceptance, production had four workload pods and capacity for one additional surge; coordinate sequential production rollouts. Do not change quota or scale workloads merely to bypass a failed rollout. Argo CD must remain the deployment authority.
 
 ## Temporary project NodePort troubleshooting
 

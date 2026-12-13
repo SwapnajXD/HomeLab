@@ -1,5 +1,13 @@
 # Documentation changelog
 
+## 2026-12-13 — Verified GitOps Platform and DeployLab teardown
+
+- Recorded operator-verified removal of six project pods, five child Applications plus root, three project AppProjects, four NodePorts, project RBAC/credentials/renewal timers and Hermes project firewall rules.
+- Recorded shared k3s/Argo CD/Traefik/Docker/Tailscale operational, original Alloy Docker logging restored, eleven project alerts removed, remote-write disabled, eight shared targets healthy and original Prometheus data volume preserved.
+- Recorded retained empty project namespaces, Grafana interview dashboard and Athena guarded Prometheus LAN endpoint; Floci installed but stopped with AWS project lifecycle separate.
+- Updated current topology/inventories/status references; preserved historical project diagrams, implementation details, validation evidence and the earlier planning checklist. RAM change 3154 MiB to 2921 MiB is an observation, not a guaranteed gain.
+- Documentation only; no live checks/changes, deployments, builds, full audit, push or PR creation. Only lightweight documentation checks and the requested local branch/commit.
+
 ## 2026-12-13 — Separate permanent infrastructure from temporary projects
 
 - Corrected HomeLab's purpose to permanent infrastructure for learning, experimentation and testing; classified Kubernetes GitOps, DeployLab and AWS automation as independent temporary validation projects.

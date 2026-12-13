@@ -6,17 +6,17 @@ Abbreviations: **A** = recorded host/project acceptance; **S** = local source/sa
 
 ## Lifecycle classification
 
-This is a maintenance inventory of recorded files and installed dependencies, not a permanent-service inventory. See [project ownership and pending teardown](project-validation.md). Kubernetes project teardown is **pending**; no file, unit, token or firewall was removed here.
+This maintenance inventory preserves recorded configuration paths and project-era dependencies, not a permanent-service inventory. [GitOps Platform and DeployLab teardown was verified complete on 2026-12-13](project-validation.md): project RBAC, credentials, renewal timers, four NodePorts and Hermes project firewall rules removed; original Alloy Docker logging restored; eleven alerts removed and remote-write disabled. Shared k3s/Argo CD/Traefik/Docker/Tailscale, empty project namespaces, Grafana interview dashboard, Athena guarded LAN endpoint and original Prometheus data volume remain. Floci is installed but stopped. File-by-file deletion and remaining unit/drop-in details were not supplied; historical path rows do not assert present installation.
 
 | Lifecycle | Configuration scope |
 |---|---|
-| Permanent shared infrastructure | Apollo VM/network/backup records; Hermes k3s/SQLite, Netplan, Docker/Floci runtime, native Alloy host/Docker collection; Athena Compose services, volumes, existing exporters/Loki/Grafana/InstanceDown |
-| Temporary project resources | GitOps chart/values/Application/AppProject/RBAC manifests; application endpoints/policies; observer kubeconfig/script/renewal units; application/Argo/pod telemetry fragments, project rules/dashboard |
-| Installed host changes requiring a retention decision | NodePort guard and k3s drop-in; Alloy project env/drop-ins and combined config; Athena receiver/publish/guard/Docker dependency and related backups. Preserve safe service startup, networking and unrelated telemetry while separately reviewing retention/removal |
+| Permanent shared infrastructure | Apollo VM/network/backup records; Hermes k3s/SQLite and retained Argo CD, Netplan, Docker/Floci runtime, native Alloy host/Docker collection; Athena Compose services, volumes, existing exporters/Loki/Grafana/InstanceDown |
+| Removed project integration / historical source | Project pods, six Applications, three project AppProjects, four NodePorts, RBAC/credentials/renewal timers, Hermes project firewall rules and eleven alerts removed. Source manifests/paths below preserve implementation evidence, not active resources |
+| Verified retained host state | Original Alloy Docker logging restored; Athena guarded Prometheus LAN endpoint and original data volume retained, remote-write receiver disabled; interview dashboard retained. Exact surviving unit/drop-in files not supplied |
 
-Ownership, permissions, verification and backup details below remain useful even for temporary resources. A filesystem or systemd dependency persists until an actual separately authorized change; project completion and diagram reclassification do not remove it. AWS emulator project state/stack resources remain independently owned, not permanent HomeLab services.
+Ownership, permissions, verification and backup details below remain useful even for temporary resources. The teardown results above supersede the historical project dependency record; do not reinstate removed integration from the old path inventory. AWS emulator project state/stack resources remain independently owned, not permanent HomeLab services.
 
-## Hermes
+## Hermes — historical configuration paths unless explicitly retained
 
 | Configuration file / unit | Purpose / manager | Ownership / mode | Backup / recovery source | Reload/restart and dependencies | Evidence |
 |---|---|---|---|---|---|
@@ -30,7 +30,7 @@ Ownership, permissions, verification and backup details below remain useful even
 | `/usr/bin/alloy` | Native Alloy 1.19.2 executable | Unknown | Installed package, not config backup | Validate before reload | A/U |
 | `alloy.service` (vendor unit location unexported) | Native collector as alloy | Unit ownership unknown | Dec 6 audit unit snapshot (truncated; not installable) | `/etc/default/alloy`, state `/var/lib/alloy/data`, Tailscale and observer token | A/S; later effective unit U |
 | `/etc/default/alloy` | Vendor launch settings/listener options | Unknown | Not exported | Service restart if environment/arguments change | Historical A/U |
-| `/etc/alloy/config.alloy` | Active combined host/Docker/Kubernetes collector; operator + GitOps fragment | root:alloy / 0640 | `/root/alloy-gitops-backup/config.alloy`, `config.before-clusterip-fix.alloy`, `config.before-deploylab.alloy` | Native validate then controlled reload; observer + Athena endpoints | A; current fragment S |
+| `/etc/alloy/config.alloy` | Project-era combined collector; original native Docker logging restored on 2026-12-13 | root:alloy / 0640 | `/root/alloy-gitops-backup/config.alloy`, `config.before-clusterip-fix.alloy`, `config.before-deploylab.alloy` | Native validate then controlled reload; observer + Athena endpoints | A; current fragment S |
 | `/etc/alloy/config.deploylab-candidate.alloy` | Temporary candidate; not active | Unknown | Preserve; not a recovery default | Never load without review/validation | A/U |
 | `/etc/systemd/system/alloy.service.d/10-tailscale-ready.conf` | Bounded listener-address readiness | Unknown | Exact body unavailable; behavior in [Alloy](services/alloy.md) | daemon-reload/restart; tailscaled/address `100.91.200.31/32` | A/U |
 | `/etc/alloy/gitops.env` | Remote-write URL environment | root:alloy / 0640 | Backup location unrecorded; nonsecret URL documented | Restart to reread service environment | A/U |
@@ -44,7 +44,7 @@ Ownership, permissions, verification and backup details below remain useful even
 | `/home/ops/apps/floci/data` | Emulator persistence bind to `/app/data` | Unknown | Backup policy unverified | Preserve with state/backend identity | A/U |
 | `01-hermes.yaml` snapshot (live directory not independently checked) | Netplan bridge/IP configuration | Unknown | `infrastructure/hermes/01-hermes.yaml` | Changes require planned networking operation | S |
 
-## Athena
+## Athena — historical configuration paths with retained shared services
 
 | Configuration file / unit | Purpose / manager | Ownership / mode | Backup / recovery source | Reload/restart and dependencies | Evidence |
 |---|---|---|---|---|---|
@@ -78,12 +78,12 @@ Ownership, permissions, verification and backup details below remain useful even
 | `observability/prometheus/gitops-alerts.yml` | 11 platform rules plus retained InstanceDown elsewhere | Git permissions | Git history; manual host transfer/validation/reload | S/A |
 | `observability/grafana/gitops-platform.json` | One combined dashboard with dev/prod sections | Git permissions | Git history; manual import/save, no automatic provisioning claim | S/A |
 
-## Dependency relationships
+## Historical project-era dependency relationships
 
-Apollo supplies Hermes/Athena VM compute, disk and local backups. Hermes k3s Requires/After the NodePort guard. Alloy waits for Tailscale address readiness. Observer renewal requires k3s; successful renewal runs Alloy try-restart. Athena Docker requires its Prometheus guard. Hermes Alloy sends metrics to Athena Prometheus and logs to Athena Loki. Grafana reads both. Argo CD reconciles GitHub with read-only repository credentials; CI writes promotion branches/PRs with a separate identity. These dependencies must be checked during recovery, not inferred from process status alone.
+The following describes dependencies at project acceptance, not a post-teardown unit inventory. Shared services remain operational, but project renewal/credentials/Hermes rules were removed. Apollo supplies Hermes/Athena VM compute, disk and local backups. Hermes k3s Requires/After the NodePort guard. Alloy waits for Tailscale address readiness. Observer renewal requires k3s; successful renewal runs Alloy try-restart. Athena Docker requires its Prometheus guard. Hermes Alloy sends metrics to Athena Prometheus and logs to Athena Loki. Grafana reads both. Argo CD reconciles GitHub with read-only repository credentials; CI writes promotion branches/PRs with a separate identity. These dependencies must be checked during recovery, not inferred from process status alone.
 
 ## Export gaps and snapshot preservation
 
-Existing checked-in Compose, Prometheus and Hermes Alloy files remain December 6 snapshots. They are intentionally preserved and were not silently rewritten as supposedly live exports. The active host config includes later changes documented here. Missing exact exports include Athena guard/unit/Docker drop-in, current Compose/rule mount map, Hermes renewal script and most drop-ins, Floci mappings, k3s config, Apollo storage definitions and current Grafana datasource/DB state. GitOps dashboard source exists in the config repo; it is distinct from an export of current Grafana state.
+Existing checked-in Compose, Prometheus and Hermes Alloy files remain December 6 snapshots. They are intentionally preserved and were not silently rewritten as supposedly live exports. Later project integration and the verified teardown are documented here; the current native Alloy Docker logging was restored and Prometheus remote-write disabled. Missing exact exports include Athena guard/unit/Docker drop-in, current Compose/rule mount map, Hermes renewal script and most drop-ins, Floci mappings, k3s config, Apollo storage definitions and current Grafana datasource/DB state. GitOps dashboard source exists in the config repo; it is distinct from an export of current Grafana state.
 
 No credentials, private keys, state/database content, observer token or secret environment values were copied. Older reports of zstd compression checks are historical and do not establish independently verified backup integrity or restore. See [status](STATUS.md) for discrepancies and [recovery](disaster-recovery.md) for planned actions.

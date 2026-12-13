@@ -2,24 +2,41 @@
 
 HomeLab is permanent infrastructure for learning, experimentation and testing. The Kubernetes GitOps & Deployment Platform, DeployLab and AWS Infrastructure Automation Platform are independent projects that temporarily used its resources. Project acceptance does not establish a permanent HomeLab service or a requirement to keep that project deployed.
 
-**Kubernetes project teardown is pending.** No removal has been executed or verified by this documentation correction. Historical acceptance describes the last recorded deployment; it does not establish current runtime health. Names such as `gitops-prod` and `deploylab-prod` identify project demonstration environments, not HomeLab production services.
+**GitOps Platform and DeployLab teardown: verified complete on 2026-12-13**, based on the operator's supplied verification. This documentation update did not contact or modify live infrastructure. Historical acceptance below records the former deployment; it is not a current workload inventory. Names such as `gitops-prod` and `deploylab-prod` identify project demonstration environments, not HomeLab production services.
+
+## Verified teardown results — 2026-12-13
+
+| Area | Verified outcome |
+|---|---|
+| Project workloads | All six GitOps demo/DeployLab project pods removed |
+| Argo reconciliation | Five child Applications (`gitops-observability`, `gitops-platform-dev`, `gitops-platform-prod`, `deploylab-dev`, `deploylab-prod`), the `root` Application and three project AppProjects removed; Argo CD itself remains operational |
+| Direct application access | All four project NodePorts (30080–30083) removed |
+| Project host/API integration | Project-specific RBAC, credentials, renewal timers and Hermes firewall rules removed |
+| Shared platform | k3s, Argo CD, Traefik, Docker and Tailscale remain operational |
+| Hermes telemetry | Original native Alloy Docker logging configuration restored |
+| Athena telemetry | Eleven project Prometheus alerts removed; remote-write receiver disabled; all eight shared scrape targets healthy; original Prometheus data volume preserved |
+| Retained resources | Empty project namespaces retained for future deployments; Grafana project dashboard retained for interview demonstrations; Athena guarded Prometheus LAN endpoint retained |
+| Hermes memory observation | Observed RAM usage decreased from 3154 MiB to 2921 MiB (233 MiB); point-in-time observation, not a performance or capacity guarantee |
+| AWS emulator boundary | Floci remains installed but stopped; AWS Infrastructure Automation Platform lifecycle/state is separate and no AWS teardown is implied |
+
+The retained project namespaces are `gitops-dev` and `gitops-prod`; `argocd` continues to host the retained Argo CD service and is not described as empty. Retaining dashboard JSON/panels preserves demonstration material, not active project metrics or live application availability. File-by-file deletion details and individual unit/drop-in retention are not supplied; the historical path inventory below must not be treated as proof that those files remain installed.
 
 ## Lifecycle and ownership
 
 | Category | Retained HomeLab infrastructure | Temporary project resources / evidence |
 |---|---|---|
-| Compute and administration | Apollo, Hermes VM101, Athena VM102, Artemis, bridge/Tailscale, VM backups | Project namespaces and workloads consume shared capacity; acceptance does not reserve that capacity permanently |
-| Kubernetes | Hermes k3s, SQLite datastore and existing components including Traefik, CoreDNS, Metrics Server and Local Path Provisioner | Project Argo CD installation/bootstrap and six Applications, AppProjects, demo/DeployLab releases, namespace quota/LimitRange/PDBs, ingress routes and four direct NodePorts |
-| Observability | Athena Prometheus/Grafana/Loki, existing exporters and Docker log pipelines, native Hermes Alloy | Application/Argo discovery and scrape jobs, pod-log collection, observer service account/RBAC/kubeconfig/renewal, project alerts and dashboards |
-| Host configuration installed during validation | Shared host services and networking continue to require safe configuration management | NodePort guard/k3s dependency, Alloy project fragments/env/renewal and Athena remote-write/guard/Docker dependency must be reviewed as installed project-related changes; removing a diagram node does not remove a live dependency |
-| AWS emulation | Shared on-demand Floci Docker runtime and API on Hermes | AWS project's emulated VPC/IAM/compute/ASG/ALB, buckets/state/locks and release/bootstrap experiments; no permanent HomeLab ALB/application service |
+| Compute and administration | Apollo, Hermes VM101, Athena VM102, Artemis, bridge/Tailscale, VM backups | Project workloads removed; empty project namespaces retained without reserving permanent workload capacity |
+| Kubernetes | Hermes k3s, retained operational Argo CD, SQLite datastore and existing components including Traefik, CoreDNS, Metrics Server and Local Path Provisioner | Six project Applications, three project AppProjects, six project pods and four direct NodePorts removed; Argo CD itself retained operational. Other implementation details below are historical |
+| Observability | Athena Prometheus/Grafana/Loki, existing exporters and Docker log pipelines, native Hermes Alloy | Original Alloy Docker logging restored; project RBAC/credentials/renewal timers and eleven alerts removed; remote-write disabled. Grafana project dashboard retained for interviews |
+| Host configuration installed during validation | Shared host services and networking continue to require safe configuration management | Hermes project firewall rules removed. Athena guarded Prometheus LAN endpoint retained with original data volume. Exact remaining systemd/drop-in file inventory is not asserted |
+| AWS emulation | Floci remains installed but stopped | AWS project's emulated VPC/IAM/compute/ASG/ALB, buckets/state/locks and release/bootstrap experiments; no permanent HomeLab ALB/application service |
 | Independent repositories | HomeLab records resource boundaries and operational lessons | Project code, CI, desired state, release evidence and cleanup ownership remain with their project repositories |
 
-The permanent [architecture](architecture.md) and [service/port inventory](networking.md) exclude project workloads. The configuration inventory retains installed project attachments explicitly so pending cleanup cannot leave undocumented dependencies. No retention or teardown decision for the AWS emulator's project state is inferred from the Kubernetes teardown status.
+The permanent [architecture](architecture.md) and [service/port inventory](networking.md) exclude project workloads. The configuration inventory retains project-era paths as historical evidence and distinguishes them from the verified post-teardown state. No retention or teardown decision for the AWS emulator's project state is inferred from the Kubernetes teardown status.
 
 ## Project validation topology — historical acceptance
 
-This separate diagram preserves the project-era topology formerly shown as permanent HomeLab architecture. Its dev/prod workloads, Argo reconciliation, NodePorts, pod telemetry and emulated ALB are temporary project resources. It is not the desired permanent service topology or proof that teardown happened.
+This separate diagram preserves the project-era topology formerly shown as permanent HomeLab architecture. Its dev/prod workloads, Argo reconciliation, NodePorts, pod telemetry and emulated ALB are temporary project resources. It is not the post-teardown topology. The verified completion record above supersedes it for current resource lifecycle status.
 
 ```mermaid
 flowchart LR
@@ -70,7 +87,7 @@ flowchart LR
 
 ## Recorded project access inventory
 
-These endpoints are historical acceptance references for the temporary Kubernetes validation environment, not permanent HomeLab services or guaranteed URLs. Retain protection for any still-present exposure until separately reviewed cleanup is confirmed.
+These endpoints are historical acceptance references for the temporary Kubernetes validation environment, not permanent HomeLab services or guaranteed URLs. All four listed project NodePorts were removed in the verified teardown; these URLs do not describe current application services.
 
 | Host | TCP port | Temporary purpose | Recorded access path |
 |---|---|---|---|
@@ -96,17 +113,17 @@ Configuration PR #27 introduced optional NodePort services: feature commit `de3f
 
 - [Kubernetes project record](kubernetes.md) preserves repository ownership, CI/promotion policy, immutable release references, namespace controls, restricted Argo/observer permissions, accepted dev/prod deployment and the Git-controlled rollback exercise.
 - [Observability record](observability.md) preserves service ClusterIP versus host DNS troubleshooting, per-pod scraping, structured logs, accepted rules/dashboard imports and evidence limitations. Those signals extend shared telemetry for a project; they are not permanent service requirements.
-- [Alloy](services/alloy.md), [security](security.md) and [configuration inventory](configuration-exports.md) preserve token renewal, startup and guard behavior, known file paths and unverified hardening/boot behavior. These dependencies must be understood before any future cleanup.
+- [Alloy](services/alloy.md), [security](security.md) and [configuration inventory](configuration-exports.md) preserve token renewal, startup and guard behavior, known file paths and unverified hardening/boot behavior. These records preserve implementation lessons; project-related dependencies described there are historical unless explicitly retained in the verified results above.
 - [Floci](services/floci.md) preserves the host-port conflict lesson, emulator-only bootstrap corrections, functional recovery and four residual proposed changes. This is not real AWS deployment acceptance.
 - [Acceptance evidence register](STATUS.md) retains observed revisions, counts and limits. Project completion remains historical even after later removal; source repositories/evidence should not be deleted to erase a deployment.
 
-## Kubernetes teardown — pending, not executed
+## Pre-teardown planning checklist — historical
 
-This is a documentation checklist for a later separately scoped change, not an executable teardown runbook or authorization to change infrastructure.
+This earlier planning checklist is preserved as historical context. Verified teardown results are recorded above; do not repeat the checklist against retained shared resources. The original dashboard-removal proposal was superseded by the decision to retain it for interviews. No live teardown command was executed by this documentation update.
 
 1. Identify current project-owned resources and other consumers before removal. Preserve release/policy/acceptance evidence and restricted recovery material without exporting credentials.
 2. Review root/child Argo reconciliation, automated pruning and Application finalizers. Prepare a deliberate project-source retirement sequence so removed resources are not recreated and unrelated namespaces/workloads are not deleted.
 3. Plan removal of the temporary demo/DeployLab releases, ingress routes, NodePorts and project namespace policies only after ownership review. Review project Argo components separately from the shared k3s installation; do not infer that k3s or Traefik must be removed.
 4. Retire project telemetry selectors, observer credentials/RBAC and renewal jobs, project alert rules and dashboard panels in a coordinated order that preserves host/Docker telemetry and unrelated Grafana content.
 5. Review installed NodePort guard/k3s dependency, Alloy drop-ins/env and Athena receiver/guard/Docker dependency. Reconcile service dependencies before removing a guard or credential; decide explicitly whether any shared host improvement should remain. Do not blindly restore old global rulesets or configuration files.
-6. After a separately authorized teardown, record what was actually removed/retained and verify shared k3s/Floci availability as applicable, telemetry, host networking and unrelated services. Update the lifecycle status only from evidence. **No step above has been performed or verified here.**
+6. After a separately authorized teardown, record what was actually removed/retained and verify shared k3s/Floci availability as applicable, telemetry, host networking and unrelated services. Update the lifecycle status only from evidence. **The completion evidence is the operator-supplied results above; this documentation update performed no live operations.**

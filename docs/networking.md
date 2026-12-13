@@ -34,14 +34,14 @@ flowchart TB
 | Hermes | 80 | Traefik HTTP ingress | Existing ingress, Host headers select route |
 | Hermes | 443 | Traefik HTTPS ingress | ServiceLB recorded; TLS application acceptance not established |
 | Hermes | 6443 | Kubernetes API | Artemis endpoint `https://100.91.200.31:6443`, matching TLS SAN reported |
-| Hermes | 4566 | Floci API | `http://hermes:4566`, existing emulator access |
-| Hermes | 8081 | Floci HTTP frontend | Recorded host mapping `8081:80`; project emulated ALB access is in the temporary inventory |
-| Hermes | 6379–6399, 7001–7099, 9200–9299 | Additional Floci published ranges | Reported ranges; exact live mappings/purposes not exported |
+| Hermes | 4566 | Floci API configuration | Floci installed but stopped; historical endpoint `http://hermes:4566`, not verified active |
+| Hermes | 8081 | Floci HTTP frontend configuration | Floci stopped; recorded mapping `8081:80` is historical, not active application access |
+| Hermes | 6379–6399, 7001–7099, 9200–9299 | Additional Floci published ranges | Floci stopped; previously reported ranges, exact current mappings/purposes unexported |
 | Hermes | 32171, 31989 | Traefik NodePorts | Historical inspection; port/protocol assignment not established here |
 | Hermes | 12345 | Native Alloy HTTP | Recorded Tailscale bind `100.91.200.31:12345` |
 | Hermes | 9100, 8080 | Node Exporter, cAdvisor | Existing Prometheus scrape targets over Tailscale |
 | Athena | 3001 | Grafana (container 3000) | `http://100.93.224.83:3001` browser access verified |
-| Athena | 9090 | Prometheus | Host bind `10.10.10.10:9090:9090`; Hermes LAN remote-write plus internal Docker access |
+| Athena | 9090 | Prometheus | Guarded Prometheus LAN endpoint and internal Docker access retained; remote-write receiver disabled on 2026-12-13 |
 | Athena | 3100 | Loki | Existing Compose publish; Hermes LAN log push |
 | Athena | 12345, 9100, 8080, 9221 | Alloy, Node Exporter, cAdvisor, Proxmox Exporter | Published in Dec 6 Compose snapshot; current restrictions not independently audited |
 | Athena | Unrecorded | Glances | Compose uses host networking; no port inferred |
@@ -52,6 +52,6 @@ Athena network `telemetry_telemetry-net` was observed as subnet `172.18.0.0/16`,
 
 The four GitOps/DeployLab NodePorts (30080–30083), their observed ClusterIPs and ingress hostnames are excluded from the permanent service inventory. Their [separate project access inventory](project-validation.md#recorded-project-access-inventory) preserves acceptance values and the Argo refresh lesson. `dev`/`prod` are project environments, not permanent HomeLab services.
 
-Kubernetes project teardown is pending. Excluding endpoints from this inventory does not prove they are closed or remove the installed guards/dependencies. Continue to use the [recorded firewall scope](security.md) and [configuration lifecycle inventory](configuration-exports.md) when assessing existing exposure. Shared k3s API/Traefik and Floci frontend ports describe infrastructure capabilities, not a requirement to retain any project application or emulated ALB.
+The 2026-12-13 operator verification confirms all four project NodePorts and Hermes project firewall rules removed. k3s, Argo CD, Traefik, Docker and Tailscale remain operational. Athena's guarded Prometheus LAN endpoint was retained with remote-write disabled. Floci is installed but stopped. The [historical firewall record](security.md) and [configuration lifecycle inventory](configuration-exports.md) preserve the earlier design without implying those project rules remain active.
 
-Older Hestia DNAT/interface details remain historical. Tailnet IPs are private operational identifiers. Neither the NodePort guard nor the Prometheus guard establishes that every service or the whole cluster is Tailscale-only.
+Older Hestia DNAT/interface details remain historical. Tailnet IPs are private operational identifiers. The former NodePort guard and retained Prometheus guard do not establish that every service or the whole cluster is Tailscale-only.
