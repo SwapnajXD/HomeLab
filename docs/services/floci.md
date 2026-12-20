@@ -1,40 +1,35 @@
-# Floci AWS emulation on Hermes
+# Persistent Floci on Hermes
 
-Floci is a Docker-based AWS emulator, separate from k3s. Compose location `/home/ops/apps/floci/compose.yml`; persistent bind `/home/ops/apps/floci/data:/app/data`. A Docker socket mount is present in the recorded configuration. Access to that socket grants substantial Docker daemon/host control; a read-only socket bind does not make Docker API operations read-only. Exact socket mapping options and the full live Compose file remain unexported.
+Floci is Docker-based AWS emulation, separate from k3s. The accepted December 20, 2026 closeout retains its existing container, persistent data, read-only image catalog, supervision and monitoring. Earlier stopped/on-demand descriptions describe prior stages. No present service-health check was performed for this documentation.
 
-Floci is a shared on-demand experimentation tool, installed but stopped in the operator's 2026-12-13 verified state. The independent AWS Infrastructure Automation Platform's emulated VPC/IAM/compute/ASG/ALB, state and acceptance results below remain historical project records. GitOps/DeployLab teardown is complete and does not establish AWS emulator resource/state cleanup. Recorded API/HTTP ports are configuration history, not current live endpoint claims. See [verified temporary environment lifecycle](../project-validation.md).
+## Ownership and preservation
 
-## Port conflict and access
+`floci-persistent.service` is the accepted sole lifecycle owner; Docker restart policy is **`no`**. The accepted helper adopts the existing container without recreation and verifies its identity, image, mounts, data/catalog, networking/bindings and preservation guards against a private profile. A running container alone is not application readiness.
 
-Floci previously published `80:80`, conflicting with k3s Traefik. The Compose file was backed up (backup filename unrecorded) and changed to `8081:80`. API `4566` stayed unchanged: `http://hermes:4566`. Additional reported published ranges are 6379–6399, 7001–7099 and 9200–9299. The older Hermes snapshot lists only the first two ranges; exact current mappings and purposes require live inspection and must not be guessed.
+Installed generic references are `/usr/local/libexec/floci-persistent.py`, `/etc/floci-persistent/profile.json` and `/etc/systemd/system/floci-persistent.service`. The real profile, container/network identifiers, mount sources, catalog/release mappings and access inventory remain private. Checked-in synthetic examples must not be installed over the accepted system.
 
-After the port migration, GitOps ingress returned HTTP 200 and Floci API continued working. Initial emulated ALB access on 8081 returned 503; later AWS-project emulator recovery recorded HTTP 200 and healthy replacement capacity. These are successive stages, not contradictory current-state claims.
+Docker access remains powerful host authority despite the service sandbox. Preserve the existing container/data and read-only combined catalog. Do not recreate the container, pull a replacement image, edit emulator storage/state or rewrite the catalog as ordinary recovery.
 
-Optional Artemis fish helper, emulator dummy credentials only:
+## Dependencies and bounded behavior
 
-```fish
-function floci
-    env -u AWS_PROFILE -u AWS_SESSION_TOKEN \
-        AWS_ACCESS_KEY_ID=test \
-        AWS_SECRET_ACCESS_KEY=test \
-        AWS_DEFAULT_REGION=ap-south-1 \
-        AWS_EC2_METADATA_DISABLED=true \
-        aws --endpoint-url http://hermes:4566 $argv
-end
-```
+The accepted supervisor requires Docker, Tailscale and the existing Floci observability firewall service, with network-online ordering. It verifies actual Docker/Tailscale readiness, expected private bind and guards within a bounded dependency window, then bounded HTTP health/version before systemd READY notification.
 
-Never use real AWS credentials for Floci. Region is `ap-south-1`. Recorded buckets: `swapnajxd-aws-iac-platform-tfstate`, `aws-iac-platform-dev-alb-logs-000000000000`. Bucket visibility proves neither state recoverability nor real AWS acceptance.
+Unexpected exit recovery targets only the same verified stopped container. Fixed backoff and bounded retries prevent endless recovery; permanent mismatch/health exhaustion latches for diagnosis. A running but unhealthy container is left running for investigation rather than health-triggered restart. Dependency ordering is configured; a complete host reboot/shutdown or dependency-loss recovery is not established.
 
-## AWS Infrastructure Automation Platform integration
+## Maintenance and recovery boundary
 
-Sibling `aws-iac-platform` develops Terraform locally against Floci. It includes VPC, security groups, IAM, compute, Auto Scaling and ALB emulation; it does not establish full AWS parity. Real AWS and Floci backend examples are separate. Floci uses compatible DynamoDB locking; S3-native locking is configured/planned for the real deployment and not runtime accepted. Keep real AWS implementation and emulator-specific work separate; do not migrate backend state during troubleshooting.
+Use a fresh authorized maintenance window and the canonical supervisor maintenance controls. A bare systemd stop shuts down the container; detach is a distinct guarded operation. Durable maintenance/resume and one-use detach controls are specified in the source documentation. Do not replay an archived lease, repeat an old recovery kit or bypass the supervisor using Compose/Docker restart.
 
-Recorded limitations/fixes:
+Cold backup requires confirmed stopped-container state and preservation of data, read-only catalog and private recovery profile. Startup can replace stopped ASG guests: verify the intended release, actual application/targets and protected backend/history, rather than requiring obsolete guest IDs. Full environment destroy is not scoped application cleanup.
 
-- ASG `EnableMetricsCollection` returned `UnsupportedOperation`; unsupported Floci ASG metrics configuration was omitted.
-- Flow-log role/tag readback, launch-template security-group readback and unsupported tag-list APIs produced emulator discrepancies.
-- Initial instance bootstrap exited 141 and ALB returned 503. Floci bootstrap was corrected to configure/start Nginx directly with explicit health checks and improved errors. The real AWS path remained separate and unchanged by those fixes.
-- Replacement instance became healthy; emulated ALB returned 200. This uses Floci's direct Nginx path and does not prove DeployLab deployment through AWS Docker/SSM/ECR.
-- Final convergence still proposed four emulator-related changes. Functional acceptance was achieved with limitations; strict zero drift was not achieved. Do not hide readback discrepancy through undocumented state edits or claim real AWS provisioning/acceptance.
+**Historical acceptance:** one controlled restart recovered the application in **39.729 seconds against a 300-second budget**, preserving the same Floci container and unrelated resources. This is not zero downtime, host reboot acceptance, an outage-duration measurement or full disaster recovery. Earlier catalog maintenance exceeded the budget and remains a limitation.
 
-Source evidence: `aws-iac-platform/docs/STATUS.md`, `docs/compute-alb.md`, backend examples, and `modules/compute/user_data.sh.tftpl`. Later real AWS release/Ansible/cloud observability configuration exists but runtime gates remain open. See [status](../STATUS.md) and [recovery](../disaster-recovery.md).
+## Network and monitoring
+
+Retain accepted private/loopback bindings and source restrictions. The historical move away from host port 80 avoided Traefik conflict; old Compose paths, broad port ranges and `latest` image references are dated observations, not a current exposure inventory. Actual binds, helper network and access profiles are private and must be verified before future maintenance.
+
+Athena Prometheus scrapes the dedicated native Hermes observer. Sanitized guest-file logs enter a persistent spool and existing native Alloy forwards them to Loki. Dedicated Grafana dashboard and eleven Grafana rules were accepted; Prometheus remote-write remains disabled. See [observability](../observability.md) and [security](../security.md).
+
+The Floci dev application was restored to Release A at final acceptance and remains a project workload, not a permanent HomeLab application. Final zero-change convergence supersedes earlier four-change drift/Nginx-only recovery descriptions. Real AWS remains deferred.
+
+For implementation and exact future procedures, authorized maintainers should use the [accepted supervisor documentation](https://github.com/SwapnajXD/aws-iac-platform/blob/main/supervision/floci/README.md) and [operational runbook](https://github.com/SwapnajXD/aws-iac-platform/blob/main/docs/runbook.md), not duplicate their commands here. These references point to the public AWS repository; private operational profiles and receipts remain excluded. [Status](../STATUS.md) records evidence and current unknowns.

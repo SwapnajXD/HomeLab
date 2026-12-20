@@ -1,90 +1,37 @@
 # Operations guide
 
-Current responsibilities: Apollo provides VMs/backups, Hermes provides shared k3s/Docker experimentation, on-demand Floci and native Alloy, Athena provides central Docker observability, Artemis provides administration. Hestia CT 101 and Athena VM 100 are retired; Hermes now uses QEMU VM 101 and Athena uses VM 102. Never replay archived commands by guest ID alone.
+Apollo owns virtualization/storage/networking/backups; Hermes owns shared Kubernetes/Docker services, persistent supervised Floci, native Alloy and the Floci observer; Athena owns centralized observability. See [inventory](infrastructure.md) and [dated status](STATUS.md). No operational commands were executed for this documentation synchronization.
 
-Run inspection commands on the named host. The inspection examples below are read-only. Procedures labelled service-impacting change state and were not executed by this documentation update. Check recent evidence, disk capacity, recovery points and console access before later maintenance. Keep credentials out of terminal captures and Git.
+## Retained service checks for a future authorized review
 
-## Operational scope
+| Host / component | Read-only evidence to collect | Interpretation |
+|---|---|---|
+| Apollo | Guest inventory, storage/backup-job results, current archives and host reliability | VM101 is Hermes QEMU, not historical Hestia LXC; archive existence is not restore acceptance |
+| Hermes shared platform | Effective k3s/Argo/Traefik/Docker/Tailscale units, node/system pods, intended Applications and storage | Removed project apps/NodePorts/observer identity are not expected services |
+| Hermes Floci | Supervisor active/enabled state, private guard check, same container identity/restart policy, data/catalog/network preservation | Docker restart remains `no`; container running alone is not application readiness |
+| Hermes observer/Alloy | Collector freshness, merged pipelines, spool/cursors/positions, current unit/drop-ins and guarded endpoint | Preserve shared Docker logging; event telemetry and complete logs have scoped limits |
+| Athena | Existing telemetry containers/volumes/datasources, fresh samples/logs, actual rules/routing and guard loaders | No fixed historical target count or current rule state assumed; remote-write disabled |
+| Approved clients | Existing authorized management/Grafana paths and policy/host-rule ownership | Do not repeat accepted mobile/access tests merely for documentation; present enforcement is unverified here |
 
-HomeLab services support independent temporary projects. GitOps Platform and DeployLab teardown was verified complete on 2026-12-13. Shared k3s/Argo CD/Traefik/Docker/Tailscale remain operational; project pods, Applications/AppProjects, NodePorts, RBAC/credentials/renewal timers and Hermes project firewall rules were removed. Project namespace/Application/NodePort/endpoint checks below are historical procedures and are not expected to succeed for the removed environment. Use node/system health and shared telemetry checks for the retained infrastructure; do not redeploy or restore project integration merely to satisfy old checks. See [verified resource lifecycle](project-validation.md).
+Collect selected metadata only, not raw container environment, kubeconfig/token contents, private profiles, full logs or secrets. Keep operational evidence private. Existing healthcheck output cannot identify missing expected services, prove application readiness or establish whole-lab health.
 
-## Kubernetes health — Hermes
+## Floci maintenance and restart ownership
 
-```bash
-sudo k3s kubectl get nodes -o wide
-sudo k3s kubectl get pods -A
-sudo k3s kubectl get applications -n argocd
-sudo k3s kubectl get svc -n gitops-dev
-sudo k3s kubectl get svc -n gitops-prod
-sudo k3s kubectl top nodes
-sudo k3s kubectl top pods -A
-sudo k3s kubectl get resourcequota,limitrange -n gitops-dev
-sudo k3s kubectl get resourcequota,limitrange -n gitops-prod
-sudo k3s kubectl get pv
-sudo k3s kubectl get pvc -A
-```
+Use only the accepted supervisor and canonical AWS runbook for future authorized lifecycle work. Establish fresh exclusive maintenance ownership; preserve existing container/data/catalog and unrelated resources. Maintenance stop, resume and detach are different controls. Do not use Docker/Compose restart/recreation, replay an archived lease or run old recovery kits as ordinary operations.
 
-Compare desired replicas and immutable image references with reviewed environment values. During historical project acceptance, production had four workload pods and capacity for one additional surge; coordinate sequential production rollouts. Do not change quota or scale workloads merely to bypass a failed rollout. Argo CD must remain the deployment authority.
+The historical controlled restart recovered the application in 39.729 seconds against 300 seconds. Host boot/shutdown, application-crash recovery and dependency recovery remain unverified. See [Floci](services/floci.md) and [backup/recovery](disaster-recovery.md).
 
-## Temporary project NodePort troubleshooting
+## Retired Kubernetes workload checks
 
-1. Inspect actual services, rather than relying only on Argo's status badge:
+GitOps project workloads, Applications/AppProjects, four NodePorts, observer credentials/renewal and project alerts were retired December 13. Their old endpoint and quota/replica checks are historical, not routine shared-platform checks. Shared Argo CD and the historical dashboard remain; do not bootstrap the old root or hard-refresh nonexistent project Applications to satisfy this guide.
 
-```bash
-sudo nft list table inet gitops_nodeport_guard
-sudo systemctl status gitops-nodeport-guard.service --no-pager
-sudo k3s kubectl get svc -n gitops-dev
-sudo k3s kubectl get svc -n gitops-prod
-sudo k3s kubectl -n argocd get applications -o wide
-sudo k3s kubectl -n argocd get application deploylab-prod -o jsonpath='{.status.sync.revision}{"\n"}{.status.sync.status}{"\n"}{.status.health.status}{"\n"}'
-```
+A future deployment is a new authorized session. Use the canonical [teardown/redeployment documentation](project-validation.md#maintainer-source-index), current source/ownership review and capacity inventory. It must preserve the persistent Floci/monitoring integration accepted after the original GitOps runbook baseline; do not replay its old stopped-Floci assumption. Subsequent end-to-end redeployment remains unverified.
 
-2. Compare observed Argo revisions with the merged config revision and relevant chart/value files. Inspect Application conditions/events for repository, permission and sync errors. A Synced/Healthy badge can describe previously observed repository state.
-3. From Artemis inspect `tailscale status` and `tailscale ping 100.91.200.31`; verify the intended HTTP URL. On Hermes inspect allow/drop counters, table contents, service state and configured dependency. Do not assume a browser failure is a firewall failure.
-4. If the repository state is stale, request a hard refresh. **This mutates Argo Application metadata and can trigger automated reconciliation, pruning and workload changes; use only after reviewing desired Git state.** Historical PR #27 troubleshooting used:
+## Further procedures
 
-```bash
-for app in gitops-platform-dev gitops-platform-prod deploylab-dev deploylab-prod; do
-    sudo k3s kubectl -n argocd annotate application "$app" \
-        argocd.argoproj.io/refresh=hard --overwrite
-done
-```
+- [Observability troubleshooting](runbooks/observability-troubleshooting.md): shared services and retained Floci collection.
+- [Firewall recovery](runbooks/firewall-recovery.md): dedicated guards and the accepted mobile exception.
+- [Disaster recovery](disaster-recovery.md): VM/SQLite boundaries and supervisor-aware maintenance.
+- [Configuration inventory](configuration-exports.md): known references and missing exact exports.
 
-5. Recheck actual service types, NodePorts, revisions and all six Applications, then HTTP/browser access. PR #27 initially remained Synced/Healthy while services were ClusterIP; hard refresh made all four NodePort and all six stayed Synced/Healthy. Artemis browser access was confirmed.
-
-For a later authorized LAN rejection check from Athena (not performed here):
-
-```bash
-for port in 30080 30081 30082 30083; do
-    curl --connect-timeout 3 --max-time 5 "http://10.10.10.11:$port/"
-done
-```
-
-Correlate timeout results with guard drop-counter changes after NodePorts exist. Earlier pre-deployment timeouts alone are insufficient acceptance evidence.
-
-## Temporary project endpoint checks — Artemis
-
-Both application sources implement `/`, `/healthz`, `/readyz`, `/version`, `/metrics`. DeployLab additionally provides `/api/runtime`. Requests generate limited operational traffic/logs; no builds, scans or load tests are needed.
-
-```bash
-for port in 30080 30081 30082 30083; do
-    for path in / /healthz /readyz /version /metrics; do
-        curl --fail --silent --show-error --connect-timeout 3 --max-time 5 \
-            "http://100.91.200.31:$port$path"
-    done
-done
-curl --fail --silent --show-error http://100.91.200.31:30082/api/runtime
-curl --fail --silent --show-error -H 'Host: prod.deploylab.lab' http://100.91.200.31/readyz
-```
-
-Match environment, release source and digest where exposed, not just status 200. For DeployLab `/` can return HTML or readiness JSON depending on Accept; 503 denotes not ready. Repeated requests can hit different replicas. Do not claim per-replica coverage from a load-balanced service check alone.
-
-## Other operational guides
-
-- [Alloy and Athena troubleshooting](runbooks/observability-troubleshooting.md): renewal, RBAC, discovery, metrics, logs, rules, dashboards.
-- [Recovery](disaster-recovery.md): VM/SQLite, configurations, Git rollback and Floci recovery.
-- [Firewall recovery](runbooks/firewall-recovery.md): dedicated tables and dependencies.
-- [Configuration inventory](configuration-exports.md): paths, permissions, backup/reload dependencies.
-- [Status and evidence gaps](STATUS.md): acceptance versus fresh verification.
-
-Apollo hardware reliability, off-host backup and restore drills, notification testing, remaining sanitized exports and image pinning remain open. Existing incident records and archived V1 procedures are preserved as history, not current commands.
+No service restart, firewall change, deployment, Terraform operation or acceptance rerun is part of this documentation task.

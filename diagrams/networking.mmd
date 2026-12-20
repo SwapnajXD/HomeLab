@@ -1,10 +1,18 @@
 flowchart TB
-    Internet["Internet/router"] --- WAN["Apollo WAN — interface identifier redacted"]
-    WAN --- NAT["Apollo IPv4 forwarding / MASQUERADE"]
-    NAT --- Bridge["vmbr0 — 10.10.10.1/24<br/>bridge-ports none"]
-    Bridge --- Athena["Athena VM 102<br/>10.10.10.10"]
-    Bridge --- Hermes["Hermes VM 101 — enp6s18<br/>10.10.10.11/24 / gateway 10.10.10.1"]
-    Artemis["Artemis — management workstation"] --> Tailnet["Tailscale management"]
-    Tailnet -->|100.81.86.51| NAT
-    Tailnet -->|100.93.224.83| Athena
-    Tailnet -->|100.91.200.31:6443 — matching TLS SAN| Hermes
+    Router["Router / uplink"] --- Apollo["Apollo: routing / NAT"]
+    Apollo --- Bridge["Private VM network"]
+    Bridge --- Hermes["Hermes: cluster / Docker / Floci"]
+    Bridge --- Athena["Athena: central observability"]
+    Artemis["Artemis: approved administration"] --> Policy["Approved Tailscale policy"]
+    Android["Approved Android device"] --> Policy
+    Policy -->|authorized management paths| Apollo
+    Policy -->|authorized management paths| Hermes
+    Policy --> Mobile["Athena persistent narrow IPv4 Grafana exception"]
+    Mobile -->|original Grafana publication / translated container path| Grafana["Grafana"]
+    Athena -->|approved source / scrape| GuardH["Hermes observer guard"]
+    GuardH --> Observer["Native Floci observer"]
+    Producers["Approved log producers"] --> GuardA["Athena monitoring guard"]
+    GuardA --> Loki["Loki"]
+    GuardA -->|approved operators only| Alloy["Alloy interface"]
+    PromGuard["Retained Athena Prometheus guard"] --- Athena
+    Limits["No broad mobile Loki / Alloy exception; IPv6 baseline limitations retained"] -.-> Mobile

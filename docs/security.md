@@ -1,81 +1,39 @@
-# Security boundaries and firewall configuration
+# Security boundaries and restricted access
 
-This page records configured controls and acceptance evidence. It does not establish penetration-tested security or a production certification. [Kubernetes](kubernetes.md) covers GitHub governance, AppProjects and workload controls; [Alloy](services/alloy.md) covers observer authentication and privilege-boundary concerns.
+Latest access evidence closed **December 20, 2026**. This page records accepted design and historical results, not present enforcement, penetration-tested security or a new hardening phase. Exact policy, device identities, addresses, source sets, rule hashes and rendered configurations stay private.
 
-## Infrastructure and project scope
+## Tailscale policy and host guards
 
-Shared host, Docker/Tailscale and central telemetry security remain permanent operational concerns. Operator verification on 2026-12-13 confirms project NodePorts, RBAC, credentials, renewal timers and Hermes project firewall rules removed. Athena's guarded Prometheus LAN endpoint remains; the remote-write receiver is disabled. The Hermes guard/observer implementation below is historical evidence, not a rule or credential to reinstall. Exact remaining systemd/drop-in file contents were not supplied. See [verified teardown and retained resources](project-validation.md).
+Retained approval and activation evidence records the full applied Tailscale policy matching the approved candidate in all parsed sections. Existing native policy-test evidence and scoped reviews were reused; no policy test or access probe was rerun here. Required management paths and Athena's observer access were accepted in their recorded scope. A rejected/closed listener alone cannot prove a policy denied traffic.
 
-## Hermes NodePort guard
+Persistent controls have separate ownership:
 
-Historical implementation, superseded by removal of the project NodePorts and Hermes firewall rules on 2026-12-13. Installed before enabling TCP 30080–30083, `/etc/nftables.d/gitops-nodeport-guard.nft` filters incoming local-node traffic before Kubernetes destination NAT. Exact installed text from the supplied acceptance record:
+| Control | Accepted responsibility / boundary |
+|---|---|
+| Tailscale policy | Approved source/destination authorization, including Floci restrictions; overlay membership is not blanket access |
+| Hermes Floci observer guard | Source-restrict the native metrics endpoint to Athena |
+| Athena monitoring guard | Restrict Loki to approved producers and Grafana/Alloy to approved operators; protect INPUT and Docker-forwarded paths and retain IPv6 treatment |
+| Athena Prometheus guard | Retained independent restriction for existing Prometheus access; remote-write remains disabled |
+| Supervisor preservation guards | Verify expected private bindings/network/catalog/container before lifecycle actions; not a substitute for network authorization |
 
-```nft
-table inet gitops_nodeport_guard {
-    chain prerouting {
-        type filter hook prerouting priority -110; policy accept;
-        iifname "tailscale0" tcp dport 30080-30083 counter accept
-        fib daddr type local tcp dport 30080-30083 counter drop
-    }
-}
-```
+Host guard files/services persist independently of project applications. Verify actual enabled loaders, dedicated tables, source sets and Docker bridge identities before later recovery; table existence is insufficient. Do not flush rulesets or blindly enable the default global nftables manager. Docker/Tailscale/Kubernetes rules and unrelated producers/operators must be preserved.
 
-`/etc/systemd/system/gitops-nodeport-guard.service`:
+## Accepted restricted Android Grafana access
 
-```ini
-[Unit]
-Description=GitOps Tailscale-only NodePort firewall
-Before=k3s.service
-After=local-fs.target
+The earlier Android Grafana NO-GO was resolved and superseded by final private acceptance on December 20. A narrow Athena firewall exception was applied and persisted; the operator confirmed normal Android Grafana loading, increased exception counters, persistence and preservation of prior restrictions. The execution receipt records GO and matching approved transaction source. Remote root backup details were retained on Athena and were not fetched again for this reconciliation.
 
-[Service]
-Type=oneshot
-ExecStart=/bin/sh -c '/usr/sbin/nft list table inet gitops_nodeport_guard >/dev/null 2>&1 || /usr/sbin/nft -f /etc/nftables.d/gitops-nodeport-guard.nft'
-RemainAfterExit=yes
+The exception is for the approved Android device over Tailscale **IPv4 to Grafana only**. It covers the host Grafana publication and a Docker-forwarded path constrained by original publication and translated container port. It does not add the device to broader operator/log source sets, grant Loki or Alloy access, permit arbitrary container destinations, or add LAN/UDP/IPv6 exceptions. Grafana authentication remains an application boundary; no new application role or anonymous access is inferred.
 
-[Install]
-WantedBy=multi-user.target
-```
+The existing enabled firewall loader reads the accepted persistent file. This proves configured persistence and the accepted file/loader checks, not a successful reboot. Pre-existing IPv6 Grafana unavailability remains documented. Future revocation/recovery must reconcile both the exact private exception and policy ownership through a separately reviewed change; do not replay the correction or remove the entire monitoring guard.
 
-`/etc/systemd/system/k3s.service.d/20-nodeport-guard.conf`:
+## Evidence sequence and privacy
 
-```ini
-[Unit]
-Requires=gitops-nodeport-guard.service
-After=gitops-nodeport-guard.service
-```
+Private approval/activation summaries, final acceptance JSON and the Android exception execution receipt were located and reviewed. Prepared-only reports and earlier authentication/Android failures are superseded history. At the access transaction Floci was deliberately stopped; subsequent AWS lifecycle acceptance records recovery, supervision and maintenance release. Do not combine observations from those stages into a contradictory current status.
 
-Historical activation commands (service-impacting; recorded only, not executed here):
+No private evidence, tailnet identifiers, actual device IPs, allowlists, credentials, profiles, hashes identifying private inventory or raw diagnostics were copied here. Current public guides use logical names. Historical diagrams/snapshots/incidents and Git history retain older operational details and require separate publication disposition; this documentation update does not rewrite them.
 
-```bash
-sudo systemctl daemon-reload
-sudo systemctl enable --now gitops-nodeport-guard.service
-sudo systemctl status gitops-nodeport-guard.service --no-pager
-```
+## Retired integration and remaining limits
 
-Enabled, active (exited), successful execution were recorded; k3s was not restarted. Initial counters: 7 allowed Tailscale packets and 12 dropped non-Tailscale packets. Artemis connectivity worked. Athena LAN requests timed out before the NodePorts were deployed. The sibling project acceptance explicitly leaves post-deployment LAN rejection unverified; the initial timeout does not prove it. Cold-boot persistence is untested.
+The GitOps application NodePorts, dedicated Hermes guard and observer identity/renewal were retired December 13. Their historical unit bodies are not a retained-host recovery baseline. A future GitOps redeployment must use its canonical runbook with current ownership review.
 
-Read-only inspection and dry-run configuration validation:
-
-```bash
-sudo nft -c -f /etc/nftables.d/gitops-nodeport-guard.nft
-sudo nft list table inet gitops_nodeport_guard
-```
-
-Limits: four incoming NodePorts only; existing Traefik ingress, in-cluster ClusterIP access and host-local OUTPUT paths are unaffected. Tailnet access still depends on tailnet policy. The service checks table existence rather than exact rules; another firewall reload could remove the table. Do not flush the global ruleset to repair this guard.
-
-## Athena Prometheus guard
-
-`/etc/nftables.d/prometheus-guard.nft`, table `inet prometheus_guard`, was installed after inspecting Docker/Tailscale forwarding. UFW was inactive, iptables used nf_tables, and Tailscale forwarding rules preceded DOCKER-USER. Docker NAT requires attention to forwarding rather than only host INPUT.
-
-Recorded behavior: forward hook priority -10, policy accept; permit traffic from `ens18` to `br-750e7271fbc0` from `10.10.10.11` to TCP 9090; drop other non-bridge traffic forwarded toward that bridge on 9090. **Exact rule text is unavailable in local exports and live SSH inspection failed. Do not reconstruct an assumed equivalent from this prose.**
-
-`/etc/systemd/system/prometheus-guard.service` is an enabled oneshot, ordered before Docker/tailscaled; ExecStart loads its dedicated file and ExecStop deletes its dedicated table. A Docker drop-in requires and orders Docker after the guard; its exact filename and text are unexported. `nftables.service` was disabled because global ruleset handling could disrupt Docker/Tailscale. Temporary iptables test restrictions were removed after guard installation.
-
-Verified in acceptance: Hermes remote-write and Grafana internal datasource worked; Artemis tailnet connection to Athena 9090 was refused; guard allow counter increased. Unauthorized LAN rejection and reboot persistence remain untested. The bridge dependency can break on network recreation. Internal telemetry containers remain trusted; forwarded traffic filtering does not cover every local path. Stopping the guard removes its table. At acceptance, remote-write used the trusted LAN without application TLS/authentication; the receiver is now disabled while the guarded LAN endpoint remains.
-
-## Credentials and remaining risks
-
-Keep cluster tokens, observer kubeconfig, server token, private Git deploy keys, registry credentials and environment secrets outside Git. Argo read-only Git access and CI write access are separate. The application service accounts do not automount tokens. NetworkPolicy remains disabled. One physical host and a single Kubernetes node are failure boundaries.
-
-Floci's Docker socket mount gives the emulator substantial Docker-daemon/host authority; emulator dummy credentials are never real AWS credentials. Existing telemetry Docker socket and privileged cAdvisor mounts also require host trust. Apollo's older power/storage reliability issues and Proxmox exporter credential exposure/rotation requirement remain documented in [incident records](history/) and [Athena](../infrastructure/athena/README.md).
+Docker socket access held by Floci/native Alloy/observer remains host-root-equivalent despite process restrictions. Keep private recovery material and credentials out of Git. Apollo reliability and the historical Proxmox-exporter credential issue remain in preserved incident records; current credential status was not inspected. One physical host, single-node Kubernetes, deferred GitOps NetworkPolicy enforcement and unverified full recovery remain limits. See [status](STATUS.md), [firewall recovery](runbooks/firewall-recovery.md) and [configuration inventory](configuration-exports.md).

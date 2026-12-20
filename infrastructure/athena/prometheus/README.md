@@ -1,13 +1,9 @@
-# Prometheus configuration
+# Prometheus snapshots and retained integration
 
-`alert.rules.yml` remains as a reference copy; the operator supplied a current rule snapshot in `docker/telemetry/prometheus/alert.rules.yml` on 2026-12-06. Neither file has been validated against the running Prometheus process.
+The local `alert.rules.yml` reference and [December 6 snapshot](../../../docker/telemetry/prometheus/alert.rules.yml) contain the shared InstanceDown rule. [Prometheus configuration](../../../docker/telemetry/prometheus/prometheus.yml) is a historical snapshot, not a current host export. No live validation was performed here.
 
-The current V2 [`prometheus.yml`](../../../docker/telemetry/prometheus/prometheus.yml) snapshot and a redacted Proxmox exporter example are under `docker/telemetry/prometheus/`. The older three-target configuration is archived at [the original telemetry snapshot](../../../archive/v1/docker-compose/telemetry/prometheus/prometheus.yml). Prometheus returned eight `up` series on 2026-12-06; see [observability](../../../docs/observability.md).
+Eleven GitOps **Prometheus** project rules were retired December 13; former rule/target totals are historical. The guarded endpoint and original data volume were retained, with remote-write disabled.
 
-After importing and reviewing the current files, validate with the deployed Prometheus version before updating the running stack.
+Later Floci integration adds a pull scrape from the restricted native Hermes observer. Its eleven enabled-at-acceptance alerts are **Grafana-managed**, not missing definitions to copy into these Prometheus snapshots. Current targets/rules/evaluation and mounted config paths need private inventory; do not require old aggregate counts or remote-write success.
 
-## Later GitOps integration
-
-These GitOps/DeployLab rules are a temporary project acceptance record, separate from the shared InstanceDown rule. [GitOps/DeployLab teardown was verified complete on 2026-12-13](../../../docs/project-validation.md): eleven project alerts removed, receiver disabled, eight shared targets healthy and original data volume retained. The guarded Prometheus LAN endpoint remains. Detailed alert names/counts below describe historical acceptance, not current project rules.
-
-The two local InstanceDown-only snapshots above predate the GitOps and DeployLab rule additions. Acceptance records native promtool validation, in-place mounted-file writes and SIGHUP reload, with 12 total healthy/inactive rules including InstanceDown. The authoritative platform expressions are in the configuration repository; the exact additional live bind path remains unexported. See [rules and operational details](../../../docs/observability.md#alert-rules).
+Preserve shared jobs, retention, images and volumes. For future authorized changes, use deployed native validators against complete current configuration and the established reload method; do not apply old snapshots wholesale. See [observability](../../../docs/observability.md), [configuration inventory](../../../docs/configuration-exports.md) and [troubleshooting](../../../docs/runbooks/observability-troubleshooting.md).

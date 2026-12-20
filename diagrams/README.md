@@ -1,15 +1,16 @@
 # HomeLab Mermaid diagrams
 
-Current standalone sources mirror the embedded diagrams in the guides. Permanent infrastructure diagrams exclude independent project workloads. The separate project validation diagram preserves the historical acceptance topology; GitOps/DeployLab teardown was operator-verified complete on 2026-12-13. Permanent diagrams reflect retained Argo CD/shared infrastructure and stopped Floci; the historical validation diagram remains unchanged. None of these diagrams is a continuous live check. Arrows indicate labelled traffic or dependencies; dashed recovery/notification edges identify planned or unverified behavior.
+Six current standalone diagrams mirror embedded guides. They use logical names without private addresses or resource identifiers and describe the retained design against December 20, 2026 closeout evidence, not current service health.
 
-| Diagram | Scope / embedded guide |
+| Diagram | Embedded source / scope |
 |---|---|
-| [Architecture](architecture.mmd) | [Architecture](../docs/architecture.md): permanent Apollo VMs/local backups, Artemis, retained k3s/Argo CD/Traefik, Floci installed but stopped, restored Docker logging and shared telemetry |
-| [Networking](networking.mmd) | [Networking](../docs/networking.md): private bridge/NAT, Tailscale and API |
-| [Metrics](metrics-flow.mmd) | [Observability](../docs/observability.md): permanent host/Docker exporters and central Prometheus/Grafana |
-| [Logging](logging-flow.mmd) | [Observability](../docs/observability.md): shared Docker log collection to Loki |
-| [Alerting](alerting-flow.mmd) | [Observability](../docs/observability.md): existing infrastructure InstanceDown rule; notification tests unverified |
-| [Recovery](recovery-flow.mmd) | [Recovery](../docs/disaster-recovery.md): planned shared VM/SQLite recovery; project restoration is conditional |
-| [Temporary project validation](project-validation.mmd) | [Project lifecycle](../docs/project-validation.md): historical Argo/GitOps/DeployLab workloads, NodePorts, project telemetry and emulator validation; excluded from permanent architecture |
+| [Architecture](architecture.mmd) | [Architecture](../docs/architecture.md): physical failure domain, shared platform and separately owned persistent Floci/project workload |
+| [Networking](networking.mmd) | [Networking](../docs/networking.md): approved access, host guards and narrow accepted Android Grafana exception |
+| [Metrics](metrics-flow.mmd) | [Observability](../docs/observability.md): exporters and native Floci observer scraped by existing Prometheus; remote-write disabled |
+| [Logging](logging-flow.mmd) | [Observability](../docs/observability.md): sanitization, persistent spool and existing Alloy/Loki; scoped gaps/deferred events |
+| [Alerting](alerting-flow.mmd) | [Observability](../docs/observability.md): shared Prometheus versus Floci Grafana rules and dated Telegram evidence |
+| [Recovery](recovery-flow.mmd) | [Recovery](../docs/disaster-recovery.md): untested VM/host recovery versus accepted controlled Floci restart |
 
-Preserve [historical diagram archive](../archive/documentation/diagrams/) and embedded diagrams in dated incidents as historical records. Update each current embedded/source pair together. Mermaid syntax rendering is separate from text parity/link checking.
+[Project validation](project-validation.mmd) is preserved unchanged as historical project acceptance topology. Its retired workloads/NodePorts/remote-write and earlier operational identifiers are not current inventory or approved public export. Historical diagram archives and dated incident diagrams remain unchanged. Use a separate privacy review before republishing them.
+
+Update each current embedded/source pair together. Link/parity checks do not substitute for Mermaid syntax validation or rendering; record validation limits explicitly.

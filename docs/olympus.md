@@ -1,9 +1,7 @@
-# Olympus infrastructure dashboard — planned
+# Olympus infrastructure dashboard — optional future deployment
 
-The [post-migration report](history/athena-migration-report.md) proposes Olympus as a lightweight infrastructure overview and a candidate for the first real application on Hermes K3s. Deployment is not confirmed.
+Olympus remains a proposed lightweight infrastructure overview; deployment is not confirmed. It is separate from both the retired V1 Dashboard API and the completed temporary GitOps/DeployLab demonstrations. Those historical applications mean Olympus should not be advertised as the first application ever deployed on Hermes.
 
-Grafana remains the detailed metrics, logs and observability interface. Olympus should summarize infrastructure state using server-side access to Proxmox, Prometheus, Loki and Kubernetes APIs. Sensitive infrastructure APIs and credentials should not be exposed directly to browser clients or public Docker ports.
+Grafana remains the detailed metrics/log interface. A future Olympus design should use server-side access to approved Proxmox, Prometheus, Loki and Kubernetes interfaces, preserving private API/credential boundaries and current project integrations. Historical host directory scaffolding is not deployed desired state.
 
-The intended host application directory is `~/apps/dashboard/`; Kubernetes configuration lives under `~/k8s/apps/`, `~/k8s/infrastructure/` and `~/k8s/namespaces/`. These are reported host paths, not checked-in application code or manifests. Repository manifest locations remain under [kubernetes/](../kubernetes/README.md).
-
-Next work is to build/deploy a real workload, validate ingress, configuration/secrets, resource policy, persistence where needed, telemetry, rollout/rollback and recovery. D2Bus remains a later application candidate. The retired V1 FastAPI Dashboard API and Homepage widgets in the archive are historical projects, not evidence that this proposed dashboard is running.
+Any build/deployment, ingress, secrets, resource/persistence policy, telemetry, rollback and recovery work requires its own scope. D2Bus remains another later candidate. See [roadmap](roadmap.md), [lifecycle](project-validation.md) and [canonical status](STATUS.md).

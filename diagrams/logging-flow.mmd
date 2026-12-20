@@ -1,6 +1,12 @@
 flowchart LR
-    AD["Athena Docker logs"] --> AA["Athena Docker Alloy"]
-    HD["Hermes Docker logs"] --> HA["Native Hermes Alloy<br/>Docker logging restored"]
-    AA --> Loki["Shared Athena Loki"]
-    HA -->|LAN :3100| Loki
-    Loki --> Grafana["Shared Grafana Explore"]
+    HD["Hermes host Docker logs"] --> HA["Existing native Hermes Alloy"]
+    AD["Athena Docker logs"] --> AA["Existing Athena Alloy"]
+    Guest["Project guest application file"] --> Observer["Floci observer / fixed bounded reader"]
+    Observer --> Sanitize["Field / event allowlist before storage"]
+    Sanitize --> Spool[("Persistent sanitized spool / cursors")]
+    Spool --> HA
+    HA --> Loki["Shared Athena Loki"]
+    AA --> Loki
+    Loki --> Grafana["Grafana Explore / project dashboard"]
+    Events["Controller-event path / genuine delivery acceptance deferred"] -.-> Spool
+    Gaps["Rotation / terminal-write gaps; no complete or exactly-once guarantee"] -.-> Observer

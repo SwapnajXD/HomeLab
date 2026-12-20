@@ -1,26 +1,27 @@
 # Roadmap
 
-## Permanent infrastructure scope
+HomeLab retains shared virtualization, networking, local backups, Kubernetes/Docker capacity and centralized observability. Latest closeout evidence is December 20, 2026; see [status](STATUS.md).
 
-HomeLab provides permanent virtualization, networking, backups, shared experimentation capacity and central observability for learning and testing. k3s and on-demand Floci are lab tools; independent application/project deployments are temporary consumers, not required permanent services.
+## Completed project scope
 
-## Temporary project lifecycle
+The Kubernetes GitOps Deployment Platform completed implementation/acceptance and retired temporary workloads December 13. Shared k3s/Argo CD/Traefik and monitoring, empty namespaces and historical dashboard remain; public showcase finalized at `79a10f8`. A subsequent end-to-end redeployment remains unverified.
 
-**GitOps Platform and DeployLab teardown was verified complete on 2026-12-13.** Preserve the [acceptance evidence, operational lessons and teardown results](project-validation.md). Shared k3s/Argo CD/Traefik/Docker/Tailscale remain operational; empty project namespaces and the interview dashboard were retained. Floci remains installed but stopped, with AWS lifecycle separate. No cleanup or live check was executed by this documentation update.
+The AWS Infrastructure & CI/CD Platform completed its agreed Floci scope, finalized at `27387d6`. Release transitions/rollback, zero-change convergence, guarded recovery, controlled restart and scoped ASG cleanup/redeployment were accepted; Release A, persistent Floci and monitoring retained. Real AWS remains deferred. Earlier drift and Nginx-only recovery are historical stages, not outstanding local implementation work.
 
-## Open reliability and operational work
+Restricted Tailscale/mobile access and the persistent Android IPv4 Grafana exception were accepted by December 20. Do not list these as unfinished hardening or rerun acceptance during documentation maintenance.
 
-- Establish protected off-host backups and independently verify archive integrity.
-- Perform isolated VM/SQLite recovery and measure recovery behavior; no RPO/RTO guarantee yet.
-- Address Apollo unclean-shutdown and SATA disk/cable concerns; keep incident baselines.
-- Verify guest-agent runtime, actual retention and scheduler behavior; exported job is monthly, all guests, snapshot/zstd, no prune policy shown.
-- Test retained firewall and restored native Alloy startup after cold boot; project observer credentials and renewal timers were removed.
-- Test alert firing, delivery and recovery; external heartbeat/disk-space alert work remains separate.
-- Export remaining sanitized host configs, current Compose/rule mount map and datasource state; pin mutable telemetry image tags.
-- Keep the completed project teardown record separate from future deployments; the four project NodePorts and Hermes project firewall rules were removed.
+## Open operational verification and reliability
 
-## Deliberate deferred work
+- Present service/collector/rule health, effective dependencies and retained inventory need a future authorized review.
+- Full VM/SQLite/host restoration, protected off-host backups, current integrity and measured disaster recovery remain unverified.
+- Host cold boot/shutdown, dependency recovery, guest-agent runtime and actual backup schedule/retention behavior remain unverified.
+- Apollo power/storage reliability remains unresolved in dated incidents.
+- Sustained collector/spool/retention/storage/resource behavior, complete startup/terminal logs and genuine controller-event acceptance remain deferred.
+- Historical catalog-maintenance outage exceeded its budget; later controlled restart acceptance does not remediate that result.
+- Exact current sanitized configuration exports and mutable telemetry image disposition remain future maintenance work, not implementation authorized by this reconciliation.
 
-Within the independent Kubernetes project, kube-state-metrics and dependent replica/restart monitoring remain deferred with the [recorded decision](kubernetes.md#deferred-kube-state-metrics); do not repeat scans or reopen the gate during documentation maintenance. NetworkPolicy remains disabled pending an enforcement/connectivity decision. Multi-node HA needs another suitable node; replicas/PDBs on Hermes do not supply it. Persistent storage should be validated only for workloads that require it.
+## Optional deployments
 
-The proposed [Olympus dashboard](olympus.md) and D2Bus remain separate future work; temporary project applications were deployed at acceptance and teardown was verified complete on 2026-12-13. The infra repository bootstraps Argo on existing k3s and does not provision the HomeLab/k3s. AWS platform source exists and Floci functional acceptance is recorded, but real AWS backend/IAM/compute/SSM/release/observability acceptance remains open. Strict emulator zero drift was not achieved.
+[Olympus](olympus.md), D2Bus and future GitOps demonstrations require separate deployment decisions. Kube-state-metrics remains [deferred](kubernetes.md#deferred-kube-state-metrics); do not reopen scan gates here. GitOps NetworkPolicy was disabled; multi-node availability requires additional suitable infrastructure. Persistent application storage should be assessed only for workloads that need it.
+
+Real AWS account/runtime/IAM/SSM/ECR/CloudWatch/state-locking/cost/cleanup acceptance, blue/green and automatic rollback remain separate deferred work. Public project references are in [project lifecycle](project-validation.md); private operational evidence remains excluded.
