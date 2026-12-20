@@ -1,27 +1,36 @@
 flowchart TB
-    Artemis["Artemis<br/>Administrative workstation"] -->|SSH / Tailscale| Apollo
-    Artemis -->|SSH / Kubernetes API over Tailscale| Hermes
-    Artemis -->|Tailscale Grafana access| Grafana
-    subgraph Apollo["Apollo · Proxmox VE · one physical failure domain"]
-      Bridge["Private bridge / routing<br/>10.10.10.1/24"]
-      Backups[("Separate local disk<br/>VM backups · not off-host")]
-      subgraph Hermes["Hermes VM101 · shared experimentation server"]
-        K3s["Single-node k3s / SQLite<br/>Traefik and cluster components"]
-        Argo["Argo CD retained operational<br/>project Applications/AppProjects removed"]
-        Floci["Docker Floci installed, stopped<br/>AWS project lifecycle separate"]
-        HAgents["Native Alloy Docker logging restored<br/>existing host / Docker exporters"]
+    Artemis["Artemis: administration"] --> Management["Approved Tailscale access"]
+    Android["Approved Android client"] --> Management
+    subgraph Apollo["Apollo: Proxmox / one physical failure domain"]
+      Network["Private networking / routing"]
+      Backup[("Separate local backup disk / not off-host")]
+      subgraph Hermes["Hermes VM101"]
+        Cluster["Shared single-node k3s / SQLite"]
+        Argo["Retained Argo CD / Traefik"]
+        Runtime["Docker / Tailscale"]
+        Supervisor["Persistent Floci supervisor"]
+        Floci["Existing Floci / persistent data / read-only catalog"]
+        Observer["Native Floci observer / native Alloy"]
+        Project["Retained Floci dev application: project-owned"]
+        Cluster --> Argo
+        Runtime --> Supervisor --> Floci
+        Floci --> Project
+        Floci --> Observer
       end
-      subgraph Athena["Athena VM102 · central observability"]
-        Prometheus["Prometheus: eight shared targets healthy<br/>guarded LAN endpoint retained<br/>remote-write receiver disabled"]
-        Grafana["Grafana :3001<br/>project dashboard retained for interviews"]
-        Loki["Loki / Docker Alloy"]
+      subgraph Athena["Athena VM102"]
+        Prom["Shared Prometheus / remote-write disabled"]
+        Loki["Shared Loki / Alloy / exporters"]
+        Grafana["Grafana / shared and project monitoring"]
+        Prom --> Grafana
+        Loki --> Grafana
       end
-      Bridge --- Hermes
-      Bridge --- Athena
-      Hermes -.->|VM backup| Backups
-      Athena -.->|VM backup| Backups
+      Network --- Hermes
+      Network --- Athena
+      Hermes -.->|VM backup| Backup
+      Athena -.->|VM backup| Backup
     end
-    HAgents -->|host / Docker metrics| Prometheus
-    HAgents -->|host Docker logs| Loki
-    Prometheus --> Grafana
-    Loki --> Grafana
+    Management -->|approved administration| Hermes
+    Management -->|restricted Grafana access| Grafana
+    Observer -->|private scrape endpoint| Prom
+    Observer -->|sanitized logs| Loki
+    Note["Dated retained design: not a current health check"] -.-> Floci

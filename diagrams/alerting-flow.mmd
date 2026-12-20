@@ -1,4 +1,8 @@
 flowchart LR
-    Targets["Shared infrastructure scrape targets"] --> Rule["Existing InstanceDown rule<br/>Athena Prometheus"]
-    Rule --> Grafana["Shared Grafana"]
-    Rule -.-> Notify["Notification delivery unverified"]
+    Targets["Shared infrastructure metrics"] --> PromRules["Prometheus infrastructure rules / InstanceDown"]
+    Observer["Floci observer metrics"] --> Prom["Existing Prometheus"]
+    Prom --> GrafRules["Grafana Floci rules / eleven enabled at acceptance"]
+    GrafRules --> Receiver["Existing reviewed contact point"]
+    Receiver --> Telegram["Telegram firing / resolved confirmed December 17"]
+    PromRules -.-> Other["Shared rule notification delivery not established here"]
+    Limits["Dated acceptance / no current rule-state assertion"] -.-> GrafRules

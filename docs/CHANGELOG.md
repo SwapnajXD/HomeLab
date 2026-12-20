@@ -1,5 +1,15 @@
 # Documentation changelog
 
+## 2026-12-20 — Completed-project infrastructure reconciliation
+
+- Established canonical dated lifecycle/evidence status; separated permanent shared infrastructure, persistent project integrations, retired GitOps workloads and retained Floci dev Release A.
+- Reconciled unchanged host responsibilities, persistent Floci supervisor ownership/Docker restart `no`, same-container preservation, observer and private access/monitoring integration.
+- Recorded eleven Floci Grafana rules and December 17 operator-confirmed Telegram delivery separately from retired GitOps Prometheus rules; remote-write remains disabled.
+- Located private Tailscale/mobile receipts and recorded accepted narrow persistent Android IPv4 Grafana access without copying identities, allowlists or rendered rules.
+- Replaced obsolete Compose recovery/retired-resource checks with supervisor-aware boundaries and canonical maintainer references; finalized project references `79a10f8` / `27387d6`.
+- Synchronized six logical-name diagrams; preserved historical project diagram, snapshots, incidents, original completion report and untracked portfolio export.
+- Documentation only: no live health/access/acceptance checks, infrastructure actions, executable/configuration changes, commit or publication. Current health, cold boot and full disaster recovery remain unverified.
+
 ## 2026-12-13 — Verified GitOps Platform and DeployLab teardown
 
 - Recorded operator-verified removal of six project pods, five child Applications plus root, three project AppProjects, four NodePorts, project RBAC/credentials/renewal timers and Hermes project firewall rules.

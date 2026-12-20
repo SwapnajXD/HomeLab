@@ -1,8 +1,11 @@
 flowchart TB
-    Plan["Planned and untested recovery"] --> Select["Select current QEMU backup<br/>exclude LXC101"]
-    Select --> Isolate["Restore unused VM ID<br/>isolated network and identities"]
-    Isolate --> DB["Validate SQLite + token + server configuration"]
-    DB --> Cluster["Verify shared k3s and intended retained resources<br/>project restoration is conditional"]
-    Cluster --> Telemetry["Verify shared host/Docker telemetry and firewalls"]
-    Telemetry --> Cutover["Fence original; reconnect only after validation"]
-    Limits["Local Apollo backups only<br/>no independent integrity or full restore verification"] -.-> Select
+    Incident["Recovery decision / preserve evidence"] --> VM["VM / host disaster recovery: planned and untested"]
+    VM --> Archive["Verify actual QEMU archive / exclude retired LXC"]
+    Archive --> Isolate["Restore unused guest identity / isolate network and egress"]
+    Isolate --> Cluster["Consistent SQLite / token / intended shared services"]
+    Cluster --> Validate["Validate guards / telemetry / identities before cutover"]
+    Incident --> Maintenance["Floci maintenance: canonical supervisor procedure"]
+    Maintenance --> Cold["Confirm stopped container / cold backup data, catalog and private profile"]
+    Cold --> Resume["Guarded same-container resume / verify actual application and preservation"]
+    Evidence["Controlled restart accepted: 39.729s / 300s; not host disaster recovery"] -.-> Resume
+    Limits["Local backups only / full restore and cold boot unverified"] -.-> VM

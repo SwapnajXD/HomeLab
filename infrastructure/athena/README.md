@@ -1,31 +1,19 @@
 # Athena infrastructure
 
-## Shared observability and temporary project integration (December 13, 2026)
+Athena VM102 provides centralized Prometheus, Grafana, Loki, Alloy, Node Exporter, cAdvisor, Proxmox Exporter and Glances. Recorded allocation remains Ubuntu 24.04.5, two vCPU, 2048 MB RAM and 32 GB virtual disk. No resource or host changes are inferred from project completion.
 
-Athena is monitoring VM 102: LAN `10.10.10.10`, Tailscale `100.93.224.83`; existing allocation remains two vCPU/2048 MB/32 GB disk. Prometheus/Grafana/Loki remain centralized here. Existing Compose path `/home/ops/homelab/docker-compose/telemetry/docker-compose.yml`; service/container names are prometheus, grafana, loki, alloy, node-exporter, cadvisor, proxmox-exporter and glances.
+Latest closeout evidence is December 20, 2026. Preserve existing telemetry project identity, data volumes, retention, internal datasources and shared collection. Current service/target counts, capacity and alert states were not checked here.
 
-Permanent telemetry services are shared HomeLab infrastructure. The 2026-12-13 operator verification confirms eleven project Prometheus alerts removed, remote-write receiver disabled and all eight shared scrape targets healthy. The original Prometheus data volume and guarded LAN endpoint were retained. Grafana's project dashboard remains for interview demonstrations, not as evidence of live project workloads. GitOps/DeployLab teardown is complete; this documentation update made no live change. See [verified project lifecycle](../../docs/project-validation.md).
+## Retained integrations and access
 
-At project acceptance, Prometheus had the remote-write receiver flag and LAN-only host bind; the dedicated nftables guard and Docker dependency restrict forwarded access. Existing image/volume/data and other targets were preserved. Rules were transferred/validated and reloaded; dashboard dev and prod import/save are recorded in acceptance. See [observability](../../docs/observability.md), [exact-known firewall details and gaps](../../docs/security.md), [configuration inventory](../../docs/configuration-exports.md), and [troubleshooting](../../docs/runbooks/observability-troubleshooting.md). Backup directory `/home/ops/gitops-observability-backup`, mode 0700, contains historical configuration copies; exact names except `gitops-alerts.before-prod.yml` remain unexported.
+The December 13 GitOps retirement removed eleven project Prometheus alerts and disabled remote-write while preserving the guarded endpoint/data volume and historical dashboard. Later Floci integration adds a private Hermes-observer scrape, sanitized logs through existing Alloy/Loki, a dedicated Grafana dashboard and eleven Grafana-managed rules. December 17 Telegram firing/resolved delivery was operator-confirmed; this is historical scoped acceptance.
 
-## Historical December 6 baseline and preserved configuration details
+Athena retains the independent Prometheus guard and persistent monitoring access guard. Approved Android Grafana access was accepted December 20 through a narrow persistent Tailscale IPv4 exception covering host and original-destination-checked Docker-forwarded paths. It does not extend Loki/Alloy access or broader operator/log source sets. Boot behavior/current enforcement remain unverified; private identities/allowlists/renders stay outside public docs.
 
-The snapshots/text below predate the remote-write, firewall and GitOps rule integration. Their old eight-target count and broader publish mapping are superseded by later acceptance observations, not evidence of current live configuration.
+## Snapshot and recovery limits
 
-Athena VM 102 (Ubuntu Server 24.04.5 LTS) hosts the eight-container V2 observability stack. See [observability](../../docs/observability.md).
+The [telemetry snapshots](../../docker/telemetry/README.md) are dated December 6 and not a complete current deployable bundle. Current Compose/mount/argument map, datasource/routing exports and host guard details require private inventory. Generic service/container names in the snapshot match its recorded eight-service baseline, not proof of current service count.
 
-The previous Prometheus configuration and Promtail files are preserved in the [V1 telemetry archive](../../archive/v1/docker-compose/telemetry/) and [old Athena configs](../../archive/v1/configs/athena/). They do not establish the current V2 configuration.
+The guest root LV was expanded after disk exhaustion; prior capacity samples are historical. Preserve [disk incident](../../docs/history/athena-disk-full-2026-12.md) and [migration history](../../docs/history/athena-migration-report.md). Current free space and full restoration remain unverified. The historical Proxmox-exporter credential issue requires private status verification; credentials are not stored in the sanitized example.
 
-The current Prometheus, Loki, Alloy and Compose snapshots are stored under [docker/telemetry](../../docker/telemetry/), matching the live project's relative path layout. The Proxmox exporter config contains a placeholder only; its credential was deliberately not stored. Exporter credentials must remain outside Git and the previously exposed credential should be rotated.
-
-The authored Compose location is [docker/telemetry](../../docker/telemetry/); the checked-in copy is sanitized and is not a substitute for reviewing the live service before deployment.
-
-On 2026-12-06, Apollo VM config output confirmed VM 102 at 2 vCPU / 2 GiB RAM / 32 GiB virtual disk. Its guest root LV was expanded online from 15 GiB to 30 GiB after disk exhaustion. The same day's post-repair backup job completed; restore has not been tested. The Prometheus `up` query returned eight series with value `1`, including `probes`.
-
-Athena's Compose project is `telemetry`, with source path `/home/ops/homelab/docker-compose/telemetry/docker-compose.yml`. Runtime inspection identified these host config paths:
-
-- `prometheus/prometheus.yml`, `prometheus/alert.rules.yml`, `prometheus/pve.yml`
-- `loki/loki-config.yaml`
-- `alloy/config.alloy`
-
-Runtime inspection confirmed the project uses three persistent Docker volumes (`telemetry_prometheus_data`, `telemetry_grafana_data`, `telemetry_loki_data`). On 2026-12-06, the Prometheus volume was 3.72 GB and Athena root had 14 GB free before the root LV was expanded. The repository Compose config now specifies Prometheus 15-day/7-GB retention, persistent Alloy storage and per-service log rotation. These settings should be checked against the live Compose file before later changes. Loki config enables 168-hour retention and compaction. The supplied Compose/config exports passed local syntax checks; they are not a deployment test. The Proxmox exporter credential was exposed in supplied diagnostic output; rotate it and keep its replacement outside Git.
+See [status](../../docs/STATUS.md), [observability](../../docs/observability.md), [security](../../docs/security.md), [configuration inventory](../../docs/configuration-exports.md) and [recovery](../../docs/disaster-recovery.md).

@@ -1,3 +1,7 @@
 flowchart LR
-    Exporters["Apollo / Athena / Hermes host and Docker exporters"] --> Prom["Shared Athena Prometheus<br/>eight shared targets healthy"]
-    Prom --> Grafana["Shared Grafana"]
+    Hosts["Shared host / Docker exporters"] --> Prom["Existing Athena Prometheus / remote-write disabled"]
+    Floci["Private Floci describe-only APIs"] --> Observer["Native Hermes Floci observer"]
+    App["Actual project ALB readiness / application metrics"] --> Observer
+    Observer -->|private endpoint scraped by Athena| Prom
+    Prom --> Grafana["Grafana shared / dedicated Floci dashboard"]
+    Scope["Application scope: exactly one member; failed or stale collection absent"] -.-> Observer
